@@ -1,5 +1,5 @@
 import type { Account } from '@/types';
-import { buildAccountCurrencyMap, getAccountCurrency } from './currencyUtils';
+import { buildAccountCurrencyMap, defaultAccountId, defaultCounterpartyId, getAccountCurrency } from './currencyUtils';
 
 function makeAccount(id: number, currency: string, name = `Account ${id}`): Account {
   return {
@@ -89,5 +89,61 @@ describe('buildAccountCurrencyMap', () => {
     // When building the map
     // Then it is empty
     expect(buildAccountCurrencyMap([], 'AUD')).toEqual({});
+  });
+});
+
+describe('defaultAccountId', () => {
+  it('picks the first account in the global currency even when it is not first', () => {
+    // Given a rupee account sorted ahead of two AUD accounts
+    const accounts = [makeAccount(1, 'INR'), makeAccount(2, 'AUD'), makeAccount(3, 'AUD')];
+
+    // When the global currency is AUD
+    // Then the first AUD account is pre-selected
+    expect(defaultAccountId(accounts, 'AUD')).toBe(2);
+  });
+
+  it('falls back to the first account when none is in the global currency', () => {
+    // Given only rupee and euro accounts
+    const accounts = [makeAccount(1, 'INR'), makeAccount(2, 'EUR')];
+
+    // When the global currency is AUD
+    // Then the first account is used
+    expect(defaultAccountId(accounts, 'AUD')).toBe(1);
+  });
+
+  it('returns null when there are no accounts', () => {
+    // Given no accounts
+    // When resolving the default
+    // Then nothing is selected
+    expect(defaultAccountId([], 'AUD')).toBeNull();
+  });
+});
+
+describe('defaultCounterpartyId', () => {
+  it('prefers another account in the from account currency', () => {
+    // Given an AUD source with a rupee account ahead of a second AUD account
+    const accounts = [makeAccount(1, 'AUD'), makeAccount(2, 'INR'), makeAccount(3, 'AUD')];
+
+    // When choosing the other side of a transfer from account 1
+    // Then the same-currency account is chosen, so no cross-currency field appears
+    expect(defaultCounterpartyId(accounts, 1)).toBe(3);
+  });
+
+  it('falls back to any other account when none shares the currency', () => {
+    // Given an AUD source and only a rupee account besides it
+    const accounts = [makeAccount(1, 'AUD'), makeAccount(2, 'INR')];
+
+    // When choosing the other side
+    // Then the rupee account is used rather than nothing
+    expect(defaultCounterpartyId(accounts, 1)).toBe(2);
+  });
+
+  it('never returns the from account itself', () => {
+    // Given a single account
+    const accounts = [makeAccount(1, 'AUD')];
+
+    // When choosing the other side
+    // Then there is no counterparty
+    expect(defaultCounterpartyId(accounts, 1)).toBeNull();
   });
 });

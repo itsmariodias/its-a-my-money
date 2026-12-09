@@ -21,7 +21,7 @@ import CategoryFormSheet from '@/features/transactions/CategoryFormSheet';
 import { categoriesOfType, useCategoriesStore } from '@/features/transactions/useCategoriesStore';
 import { useGoalsDb, useTransactionsDb } from '@/db';
 import { useAccountsStore } from '@/features/accounts/useAccountsStore';
-import { getAccountCurrency } from '@/features/accounts/currencyUtils';
+import { defaultAccountId, getAccountCurrency } from '@/features/accounts/currencyUtils';
 import { notifyThresholdsCrossed, takeSaveSnapshot } from '@/features/transactions/postSaveAlerts';
 import GoalSplitField from '@/features/goals/GoalSplitField';
 import { useGoalsStore } from '@/features/goals/useGoalsStore';
@@ -148,7 +148,7 @@ export default function AddTransactionSheet({ isOpen, onClose, transaction = nul
       setDate(todayString());
       setSelectedCategory(null);
       const filteredAccountId = useUIStore.getState().selectedAccountId;
-      setSelectedAccountId(filteredAccountId ?? accounts[0]?.id ?? null);
+      setSelectedAccountId(filteredAccountId ?? defaultAccountId(accounts, globalCurrency));
       setSplitInputs({});
       setPriorAllocations([]);
     }

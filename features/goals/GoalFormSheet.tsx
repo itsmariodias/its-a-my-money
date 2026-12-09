@@ -20,7 +20,7 @@ import ColorIconPicker, { CATEGORY_ICONS } from '@/shared/components/ColorIconPi
 import { useGoalsDb } from '@/db';
 import { useGoalsStore } from './useGoalsStore';
 import { useAccountsStore } from '@/features/accounts/useAccountsStore';
-import { getAccountCurrency } from '@/features/accounts/currencyUtils';
+import { defaultAccountId, getAccountCurrency } from '@/features/accounts/currencyUtils';
 import { useSettingsStore } from '@/features/settings/useSettingsStore';
 import { useUIStore } from '@/shared/store/useUIStore';
 import { formatAmount, getCurrencySymbol } from '@/constants/currencies';
@@ -85,7 +85,7 @@ export default function GoalFormSheet({ isOpen, onClose, goal = null, onDelete }
       setName('');
       setAmount('');
       setTargetDate(null);
-      setAccountId(useUIStore.getState().selectedAccountId ?? accounts[0]?.id ?? null);
+      setAccountId(useUIStore.getState().selectedAccountId ?? defaultAccountId(accounts, globalCurrency));
       setColor(DEFAULT_COLOR);
       setIcon(DEFAULT_ICON);
     }
