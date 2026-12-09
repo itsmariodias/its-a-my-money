@@ -254,7 +254,7 @@ export default function BudgetFormSheet({ isOpen, onClose, budget = null, onDele
               {/* Currency */}
               <Text style={[styles.sectionLabel, { color: subTextColor }]}>Currency</Text>
               <TouchableOpacity
-                style={[localStyles.currencyRow, { backgroundColor: inputBg, borderColor }]}
+                style={[styles.pickerRow, localStyles.currencyRowSpacing, { backgroundColor: inputBg, borderColor }]}
                 onPress={() => setCurrencyPickerOpen(true)}
                 activeOpacity={0.7}
                 accessibilityRole="button"
@@ -341,7 +341,7 @@ const localStyles = StyleSheet.create({
   categoryCircle: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   categoryCircleSelected: { borderWidth: 3, borderColor: '#fff', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 4, elevation: 4 },
   categoryLabel: { fontSize: 11, textAlign: 'center' },
-  currencyRow: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 12, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 12, marginBottom: 20 },
+  currencyRowSpacing: { marginBottom: 20 },
   currencyRowSymbol: { fontSize: 20, fontWeight: '700', width: 28, textAlign: 'center' },
   currencyRowCode: { fontSize: 15, fontWeight: '600' },
   currencyRowName: { fontSize: 12, marginTop: 1 },

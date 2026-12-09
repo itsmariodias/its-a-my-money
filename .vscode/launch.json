@@ -1,0 +1,26 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run Android",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm android",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Run iOS",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm ios",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Start dev server",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm start",
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}

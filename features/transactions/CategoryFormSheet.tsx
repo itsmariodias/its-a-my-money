@@ -20,7 +20,8 @@ import { useCategoriesStore } from '@/features/transactions/useCategoriesStore';
 import { Snackbar } from 'react-native-snackbar';
 import { useAppTheme } from '@/shared/components/useAppTheme';
 import { sheetStyles } from '@/constants/sheetStyles';
-import ColorIconPicker, { CATEGORY_ICONS, PRESET_COLORS } from '@/shared/components/ColorIconPicker';
+import ColorPicker, { PRESET_COLORS } from '@/shared/components/ColorPicker';
+import IconField from '@/shared/components/IconField';
 import type { Category } from '@/types';
 import SheetFooter from '@/shared/components/SheetFooter';
 
@@ -37,6 +38,8 @@ interface Props {
   deleteDisabled?: boolean;
 }
 
+const DEFAULT_ICON = 'label';
+
 export default function CategoryFormSheet({ isOpen, category, defaultType = 'expense', onClose, onSaved, onDelete, deleteDisabled }: Props) {
 
   const categoriesDb = useCategoriesDb();
@@ -45,7 +48,7 @@ export default function CategoryFormSheet({ isOpen, category, defaultType = 'exp
   const [name, setName] = useState('');
   const [type, setType] = useState<'expense' | 'income'>('expense');
   const [color, setColor] = useState(PRESET_COLORS[0]);
-  const [icon, setIcon] = useState<string>(CATEGORY_ICONS[0]);
+  const [icon, setIcon] = useState<string>(DEFAULT_ICON);
   const [attempted, setAttempted] = useState(false);
   const [errorModal, setErrorModal] = useState<string | null>(null);
 
@@ -60,7 +63,7 @@ export default function CategoryFormSheet({ isOpen, category, defaultType = 'exp
       setName('');
       setType(defaultType);
       setColor(PRESET_COLORS[0]);
-      setIcon(CATEGORY_ICONS[0]);
+      setIcon(DEFAULT_ICON);
     }
     setAttempted(false);
   }, [isOpen, category]);
@@ -201,13 +204,9 @@ export default function CategoryFormSheet({ isOpen, category, defaultType = 'exp
               <Text style={styles.errorText}>Category name is required</Text>
             )}
 
-            <ColorIconPicker
-              color={color}
-              icon={icon}
-              onColorChange={setColor}
-              onIconChange={setIcon}
-              icons={CATEGORY_ICONS}
-            />
+            <IconField icon={icon} color={color} onChange={setIcon} />
+
+            <ColorPicker color={color} onChange={setColor} />
 
             {/* Preview */}
             <Text style={[styles.sectionLabel, { color: subColor }]}>Preview</Text>

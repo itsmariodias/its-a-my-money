@@ -23,7 +23,8 @@ import { getCurrencyByCode, getCurrencySymbol } from '@/constants/currencies';
 import CurrencyPicker from '@/shared/components/CurrencyPicker';
 import { useAppTheme } from '@/shared/components/useAppTheme';
 import { sheetStyles } from '@/constants/sheetStyles';
-import ColorIconPicker, { ACCOUNT_ICONS, PRESET_COLORS } from '@/shared/components/ColorIconPicker';
+import ColorPicker, { PRESET_COLORS } from '@/shared/components/ColorPicker';
+import IconField from '@/shared/components/IconField';
 import type { Account, AccountType } from '@/types';
 import SheetFooter from '@/shared/components/SheetFooter';
 
@@ -37,6 +38,8 @@ interface Props {
   deleteDisabled?: boolean;
 }
 
+const DEFAULT_ICON = 'account-balance-wallet';
+
 export default function AccountFormSheet({ isOpen, account, onClose, onDelete, deleteDisabled }: Props) {
   const globalCurrency = useSettingsStore((s) => s.currency);
 
@@ -46,7 +49,7 @@ export default function AccountFormSheet({ isOpen, account, onClose, onDelete, d
   const [name, setName] = useState('');
   const [initialBalance, setInitialBalance] = useState('0');
   const [color, setColor] = useState(PRESET_COLORS[0]);
-  const [icon, setIcon] = useState<string>(ACCOUNT_ICONS[0]);
+  const [icon, setIcon] = useState<string>(DEFAULT_ICON);
   const [accountType, setAccountType] = useState<AccountType>('cash');
   const [currentValue, setCurrentValue] = useState('');
   const [currentValueTouched, setCurrentValueTouched] = useState(false);
@@ -63,7 +66,7 @@ export default function AccountFormSheet({ isOpen, account, onClose, onDelete, d
       setName(account.name);
       setInitialBalance(String(account.initial_balance));
       setColor(account.color ?? PRESET_COLORS[0]);
-      setIcon(account.icon ?? ACCOUNT_ICONS[0]);
+      setIcon(account.icon ?? DEFAULT_ICON);
       setAccountType(account.account_type ?? 'cash');
       setCurrentValue(account.current_value != null ? String(account.current_value) : '');
       setCurrency(account.currency || globalCurrency);
@@ -71,7 +74,7 @@ export default function AccountFormSheet({ isOpen, account, onClose, onDelete, d
       setName('');
       setInitialBalance('0');
       setColor(PRESET_COLORS[0]);
-      setIcon(ACCOUNT_ICONS[0]);
+      setIcon(DEFAULT_ICON);
       setAccountType('cash');
       setCurrentValue('');
       setCurrency(globalCurrency);
@@ -241,10 +244,12 @@ export default function AccountFormSheet({ isOpen, account, onClose, onDelete, d
                 <Text style={styles.errorText}>Account name is required</Text>
               )}
 
+              <IconField icon={icon} color={color} onChange={setIcon} includeBrands />
+
               {/* Currency */}
               <Text style={[styles.sectionLabel, { color: subTextColor }]}>Currency</Text>
               <TouchableOpacity
-                style={[styles.currencyRow, { backgroundColor: inputBg, borderColor }]}
+                style={[styles.pickerRow, { backgroundColor: inputBg, borderColor }]}
                 onPress={() => setCurrencyPickerOpen(true)}
                 activeOpacity={0.7}
                 accessibilityRole="button"
@@ -294,14 +299,7 @@ export default function AccountFormSheet({ isOpen, account, onClose, onDelete, d
                 </>
               )}
 
-              <ColorIconPicker
-                color={color}
-                icon={icon}
-                onColorChange={setColor}
-                onIconChange={setIcon}
-                icons={ACCOUNT_ICONS}
-                layout="large"
-              />
+              <ColorPicker color={color} onChange={setColor} />
 
               {account && onDelete && (
                 <TouchableOpacity
@@ -341,7 +339,6 @@ export default function AccountFormSheet({ isOpen, account, onClose, onDelete, d
 
 const localStyles = StyleSheet.create({
   balanceContainer: { flexDirection: 'row', alignItems: 'center', borderRadius: 12, borderWidth: 1, paddingHorizontal: 16, marginBottom: 16 },
-  currencyRow: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 12, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 12, marginBottom: 16 },
   currencyRowSymbol: { fontSize: 20, fontWeight: '700', width: 28, textAlign: 'center' },
   currencyRowCode: { fontSize: 15, fontWeight: '600' },
   currencyRowName: { fontSize: 12, marginTop: 1 },
