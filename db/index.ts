@@ -249,7 +249,7 @@ export function useResetDb() {
           ('Other Expense', 'expense', '#9E9E9E', 'more-horiz', 1),
           ('Deposits', 'income', '#03A9F4', 'account-balance', 1),
           ('Freelance', 'income', '#673AB7', 'laptop', 1),
-          ('Gift', 'income', '#E91E63', 'redeem', 1),
+          ('Gift', 'income', '#E91E63', 'volunteer-activism', 1),
           ('Investment', 'income', '#4CAF50', 'trending-up', 1),
           ('Salary', 'income', '#4CAF50', 'work', 1),
           ('Savings', 'income', '#009688', 'savings', 1),
