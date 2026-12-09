@@ -58,12 +58,13 @@ export const sheetStyles = StyleSheet.create({
   // Text inputs
   noteInput: { borderRadius: 10, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, marginBottom: 16 },
   textInput: { borderRadius: 10, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, marginBottom: 16 },
+  // A field that opens a picker (currency, icon): content on the left, a chevron on the right
+  pickerRow: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 12, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 12, marginBottom: 16 },
 
   // Color / icon pickers
   colorGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 20 },
   colorSwatch: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   colorSwatchSelected: { borderWidth: 3, borderColor: '#fff', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 4, elevation: 4 },
-  iconItemInner: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 
   // Action buttons
   // All three action buttons share one height and an 8px gap. The filled ones carry a transparent

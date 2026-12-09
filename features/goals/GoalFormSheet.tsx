@@ -16,7 +16,8 @@ import InfoModal from '@/shared/components/InfoModal';
 import { Text } from '@/shared/components/Themed';
 import DatePickerField from '@/shared/components/DatePickerField';
 import AccountCardPicker from '@/shared/components/AccountCardPicker';
-import ColorIconPicker, { CATEGORY_ICONS } from '@/shared/components/ColorIconPicker';
+import ColorPicker from '@/shared/components/ColorPicker';
+import IconField from '@/shared/components/IconField';
 import { useGoalsDb } from '@/db';
 import { useGoalsStore } from './useGoalsStore';
 import { useAccountsStore } from '@/features/accounts/useAccountsStore';
@@ -270,6 +271,8 @@ export default function GoalFormSheet({ isOpen, onClose, goal = null, onDelete }
                 <Text style={styles.errorText}>Goal name is required</Text>
               )}
 
+              <IconField icon={icon} color={color} onChange={setIcon} />
+
               {/* Target amount */}
               <Text style={[styles.sectionLabel, { color: subTextColor }]}>Target</Text>
               <View style={[styles.amountContainer, { backgroundColor: inputBg, borderColor: amountInvalid ? '#F44336' : borderColor }]}>
@@ -314,13 +317,7 @@ export default function GoalFormSheet({ isOpen, onClose, goal = null, onDelete }
               </TouchableOpacity>
               {targetDate && <DatePickerField date={targetDate} onChange={setTargetDate} />}
 
-              <ColorIconPicker
-                color={color}
-                icon={icon}
-                onColorChange={setColor}
-                onIconChange={setIcon}
-                icons={CATEGORY_ICONS}
-              />
+              <ColorPicker color={color} onChange={setColor} />
 
               {goal && onDelete && (
                 <TouchableOpacity style={styles.deleteBtn} onPress={onDelete} accessibilityRole="button">

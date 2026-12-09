@@ -129,6 +129,7 @@ features/transactions/useTransactionsStore.test.ts
 features/transfers/transferSide.test.ts
 features/transfers/useTransfersStore.test.ts
 shared/dates.test.ts
+shared/icons.test.ts
 shared/periodUtils.test.ts
 shared/saveToExportFolder.test.ts
 shared/store/useUIStore.test.ts
@@ -265,7 +266,10 @@ shared/                               # Cross-feature reusable code
     DatePickerField.tsx               # Calendar date picker popup (used by transaction + transfer sheets)
     AccountIcon.tsx                   # Account icon renderer
     AccountCardPicker.tsx             # Horizontal row of selectable account cards (every sheet that picks an account)
-    ColorIconPicker.tsx               # Color + Icon sections and their presets (category, account and goal sheets)
+    ColorPicker.tsx                   # Color swatches and PRESET_COLORS (category, account and goal sheets)
+    IconField.tsx                     # Icon row under the Name field; opens IconPicker (category, account and goal sheets)
+    IconPicker.tsx                    # Full-screen searchable list (icon + name rows) of every Material icon (+ FontAwesome 6 brands for accounts)
+    SearchModal.tsx                   # Full-screen modal shell with title + search bar (CurrencyPicker, IconPicker)
     SheetFooter.tsx                   # Pinned primary/secondary action row under every sheet's form
     DashboardCard.tsx                 # Rounded card container for every Dashboard section (optionally pressable)
     useCarousel.ts                    # Horizontal paged carousel whose height follows the page in view
@@ -275,6 +279,8 @@ shared/                               # Cross-feature reusable code
     Themed.tsx                        # Theme-aware Text/View wrappers
   dates.ts                            # YYYY-MM-DD ↔ Date boundary + string helpers over date-fns (todayString, addDays, daysBetween, shiftMonth, monthKeyOf)
   dates.test.ts
+  icons.ts                            # searchIcons, iconDisplayName (mi:/fa6: name shown), iconLabel (screen-reader label) — every Material icon name (+ FontAwesome 6 brands)
+  icons.test.ts
   periodUtils.ts                      # PeriodMode, getDateRange, navigatePeriod (month/year land on the last day of the month; today when stepping into the current period), isCurrentPeriod, periodNavLabel, shortPeriodLabel
   periodUtils.test.ts
   saveToExportFolder.ts               # Android: writes an export into the remembered SAF folder (Export Data + Export Statement)
@@ -357,12 +363,16 @@ Current shared components:
 - **`DatePickerField`** — calendar date picker rendered as a modal popup. Includes month navigation, a year picker grid (years from 1977), and full theme support. Used by both `AddTransactionSheet` and `TransferSheet`. Accepts `date` (YYYY-MM-DD string) and `onChange` callback.
 - **`AccountIcon`** — renders account icons consistently across all screens.
 - **`PeriodSelector`** — month/year navigation used on Dashboard and Transactions.
-- **`CurrencyPicker`** — full-screen searchable currency picker modal. Used by `SettingsScreen`, `AccountFormSheet`, and `BudgetFormSheet`. Accepts `{ visible, selectedCode, onSelect, onClose }`.
+- **`SearchModal`** — the full-screen modal shell (close button, title, search bar) under both pickers. Accepts `{ visible, title, search, onSearchChange, placeholder, onClose, children }`.
+- **`CurrencyPicker`** — full-screen searchable currency picker modal, built on `SearchModal`. Used by `SettingsScreen`, `AccountFormSheet`, and `BudgetFormSheet`. Accepts `{ visible, selectedCode, onSelect, onClose }`.
 - **`AccountCardPicker`** — the horizontal row of account cards. Used by `AddTransactionSheet`, `TransferSheet` (twice), `RecurringFormSheet`, `GoalFormSheet`, and `StatementSheet`. Accepts `{ accounts, selectedId, onSelect, scrollRef?, allOption? }`; `allOption` (a label) adds a leading card that is selected when `selectedId` is null and calls `onSelect(null)`.
 - **`SheetFooter`** — the pinned action row at the bottom of every sheet. Accepts `{ primary, secondary? }`, each `{ label, onPress }`.
 - **`DashboardCard`** — the card every Dashboard section sits in. Accepts `{ children, onPress?, accessibilityLabel? }`; with `onPress` the whole card is a button (Budgets, Goals).
 - **`useCarousel` + `CarouselDots`** — a horizontal paged carousel: `useCarousel(pageKeys, pageWidth, verticalPadding?)`. Spread `scrollProps` on an `Animated.ScrollView`, give each page `width: pageWidth`, and wrap each page's content in a View with `onLayout={(e) => onPageLayout(key, e)}` so the height eases between pages of different heights. Heights are stored by page key, never by index: when a page drops out (the forecast on a past period or an investment account), the pages after it shift left without resizing, so they don't re-fire `onLayout`, and an index-keyed height would clip them. `CarouselDots` takes `{ index, onSelect: goTo, accessibilityLabels, activeColor, inactiveColor, size? }`. Used by the Accounts total card (one page per currency) and the Dashboard charts card. It relies on the native horizontal ScrollView winning the gesture over the tab-swipe `PanResponder`.
-- **`ColorIconPicker`** — the Color and Icon sections, plus `PRESET_COLORS`, `CATEGORY_ICONS` and `ACCOUNT_ICONS`. Used by `CategoryFormSheet`, `AccountFormSheet` (`layout="large"`), and `GoalFormSheet`.
+- **`ColorPicker`** — the Color section (`PRESET_COLORS` swatches). Accepts `{ color, onChange }`. Used by `CategoryFormSheet`, `GoalFormSheet` and `AccountFormSheet`.
+- **`IconField`** — the Icon row (current icon on the form's colour, its `iconDisplayName`, a chevron) that opens `IconPicker`. Sits directly under the Name field in each of those sheets. Accepts `{ icon, color, onChange, includeBrands? }`; `AccountFormSheet` passes `includeBrands`. Each form keeps its own `DEFAULT_ICON` for a new item (`label`, `savings`, `account-balance-wallet`); there is no suggested list.
+- **`IconPicker`** — full-screen search over every Material icon, plus the FontAwesome 6 brands (stored as `fa6:<name>`) when `includeBrands` is set. An empty search lists every icon. It is a list of rows showing each icon with its family-prefixed name (`iconDisplayName`: `mi:local-grocery-store`, `fa6:cc-visa`; the `mi:` is display only, Material names are stored bare, and a typed prefix is ignored by the search), not a grid, and the list mounts only after the modal's `onShow`: a Modal renders its contents before appearing, and a 60-tile grid mounted with it held the modal back ~2 s. Icons are still stored as plain names, so nothing changes for backup/restore.
+  - The names come from the fonts' own JSON lists in `@expo/vector-icons` (`MaterialIcons.json`, `FontAwesome6Free_meta.json`), imported directly so `shared/icons.ts` loads in the jest tests. Material Icons has a few names for some glyphs (`card-giftcard` / `redeem`), so a search can show the same icon twice; that was judged fine in a search, unlike in the old fixed grid.
 - **`Themed`** — theme-aware `Text` and `View` wrappers.
 
 ### State Management
