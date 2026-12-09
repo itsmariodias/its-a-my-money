@@ -19,7 +19,7 @@ import AccountCardPicker from '@/shared/components/AccountCardPicker';
 import { useRecurringDb } from '@/db';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useAccountsStore } from '@/features/accounts/useAccountsStore';
-import { defaultAccountId, defaultCounterpartyId, getAccountCurrency } from '@/features/accounts/currencyUtils';
+import { defaultAccountId, defaultToAccountId, getAccountCurrency } from '@/features/accounts/currencyUtils';
 import { categoriesOfType, useCategoriesStore } from '@/features/transactions/useCategoriesStore';
 import { useRecurringStore } from './useRecurringStore';
 import { useSettingsStore } from '@/features/settings/useSettingsStore';
@@ -112,7 +112,7 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
       setSelectedCategory(null);
       const defaultFromId = defaultAccountId(accounts, globalCurrency);
       setFromAccountId(defaultFromId);
-      setToAccountId(defaultCounterpartyId(accounts, defaultFromId));
+      setToAccountId(defaultToAccountId(accounts, defaultFromId));
     }
     setAttempted(false);
   }, [isOpen, recurring]);

@@ -1,5 +1,5 @@
 import type { Account } from '@/types';
-import { buildAccountCurrencyMap, defaultAccountId, defaultCounterpartyId, getAccountCurrency } from './currencyUtils';
+import { buildAccountCurrencyMap, defaultAccountId, defaultToAccountId, getAccountCurrency } from './currencyUtils';
 
 function makeAccount(id: number, currency: string, name = `Account ${id}`): Account {
   return {
@@ -119,31 +119,31 @@ describe('defaultAccountId', () => {
   });
 });
 
-describe('defaultCounterpartyId', () => {
+describe('defaultToAccountId', () => {
   it('prefers another account in the from account currency', () => {
     // Given an AUD source with a rupee account ahead of a second AUD account
     const accounts = [makeAccount(1, 'AUD'), makeAccount(2, 'INR'), makeAccount(3, 'AUD')];
 
-    // When choosing the other side of a transfer from account 1
+    // When choosing the to account for a transfer from account 1
     // Then the same-currency account is chosen, so no cross-currency field appears
-    expect(defaultCounterpartyId(accounts, 1)).toBe(3);
+    expect(defaultToAccountId(accounts, 1)).toBe(3);
   });
 
   it('falls back to any other account when none shares the currency', () => {
     // Given an AUD source and only a rupee account besides it
     const accounts = [makeAccount(1, 'AUD'), makeAccount(2, 'INR')];
 
-    // When choosing the other side
+    // When choosing the to account
     // Then the rupee account is used rather than nothing
-    expect(defaultCounterpartyId(accounts, 1)).toBe(2);
+    expect(defaultToAccountId(accounts, 1)).toBe(2);
   });
 
   it('never returns the from account itself', () => {
     // Given a single account
     const accounts = [makeAccount(1, 'AUD')];
 
-    // When choosing the other side
-    // Then there is no counterparty
-    expect(defaultCounterpartyId(accounts, 1)).toBeNull();
+    // When choosing the to account
+    // Then there is no to account
+    expect(defaultToAccountId(accounts, 1)).toBeNull();
   });
 });
