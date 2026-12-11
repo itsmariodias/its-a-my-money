@@ -175,6 +175,7 @@ export default function GoalMoveSheet({ isOpen, onClose, goal, initialDirection 
                 <Text style={[styles.currencySymbol, { color: subTextColor }]}>{getCurrencySymbol(currency)}</Text>
                 <TextInput
                   style={[styles.amountInput, { color: textColor }]}
+                  testID="goal-move-amount"
                   value={amount}
                   onChangeText={setAmount}
                   placeholder="0.00"
@@ -212,12 +213,13 @@ export default function GoalMoveSheet({ isOpen, onClose, goal, initialDirection 
 
               {/* Date */}
               <Text style={[styles.sectionLabel, { color: subTextColor }]}>Date</Text>
-              <DatePickerField date={date} onChange={setDate} />
+              <DatePickerField testID="goal-move-date" date={date} onChange={setDate} />
 
               {/* Note */}
               <Text style={[styles.sectionLabel, { color: subTextColor }]}>Note (optional)</Text>
               <TextInput
                 style={[styles.noteInput, { backgroundColor: inputBg, borderColor, color: textColor, fontSize: 15 }]}
+                testID="goal-move-note"
                 value={note}
                 onChangeText={setNote}
                 placeholder="Add a note..."

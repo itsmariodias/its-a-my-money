@@ -15,6 +15,8 @@ interface BaseProps {
   selectedId: number | null;
   /** Given by sheets that scroll the selected card into view once they open. */
   scrollRef?: RefObject<ScrollView | null>;
+  /** Tells two pickers in the same sheet apart in the E2E flows. */
+  testID: string;
 }
 
 type Props = BaseProps & (
@@ -25,11 +27,11 @@ type Props = BaseProps & (
 
 /** Horizontal row of selectable account cards, shared by every sheet that picks an account. */
 export default function AccountCardPicker(props: Props) {
-  const { accounts, selectedId, onSelect, scrollRef } = props;
+  const { accounts, selectedId, onSelect, scrollRef, testID } = props;
   const { accentColor } = useAppTheme();
 
   return (
-    <ScrollView ref={scrollRef} horizontal showsHorizontalScrollIndicator={false} style={styles.accountScroll} contentContainerStyle={styles.accountScrollContent}>
+    <ScrollView testID={testID} ref={scrollRef} horizontal showsHorizontalScrollIndicator={false} style={styles.accountScroll} contentContainerStyle={styles.accountScrollContent}>
       {props.allOption !== undefined && (
         <AccountCard
           name={props.allOption}

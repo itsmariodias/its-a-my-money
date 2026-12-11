@@ -1,0 +1,6 @@
+# The "Transaction saved" style snackbar covers the bottom tabs and swallows taps on them until it goes.
+appId: com.itsmariodias.itsamymoney
+---
+- extendedWaitUntil:
+    notVisible: (Transaction|Transfer) (saved|updated|deleted)
+    timeout: 10000

@@ -1,0 +1,70 @@
+appId: com.itsmariodias.itsamymoney
+name: first-launch
+tags:
+  - smoke
+---
+- runFlow: ../subflows/open-new-install.yaml
+- assertVisible:
+    id: dashboard-balance
+    text: \$0\.00
+- assertVisible:
+    id: dashboard-income
+    text: \$0\.00
+- assertVisible:
+    id: dashboard-expenses
+    text: \$0\.00
+- assertVisible: No transactions for this period
+- tapOn:
+    id: tab-transactions
+- assertVisible: No transactions found for this period
+- tapOn:
+    id: tab-accounts
+- assertVisible: Cash, balance \$0\.00
+- assertVisible: as of June 2026 · 1 account
+
+- tapOn: Settings
+- scrollUntilVisible:
+    element:
+      id: settings-categories
+- tapOn:
+    id: settings-categories
+- scrollUntilVisible:
+    element: Bills
+- scrollUntilVisible:
+    element: Car
+- scrollUntilVisible:
+    element: Clothes
+- scrollUntilVisible:
+    element: Communications
+- scrollUntilVisible:
+    element: Eating out
+- scrollUntilVisible:
+    element: Entertainment
+- scrollUntilVisible:
+    element: Food
+- scrollUntilVisible:
+    element: Gifts
+- scrollUntilVisible:
+    element: Health
+- scrollUntilVisible:
+    element: House
+- scrollUntilVisible:
+    element: Other Expense
+- scrollUntilVisible:
+    element: Pets
+- scrollUntilVisible:
+    element: Sports
+- scrollUntilVisible:
+    element: Taxi
+- scrollUntilVisible:
+    element: Toiletry
+- scrollUntilVisible:
+    element: Transport
+- tapOn: Income
+- assertVisible: Deposits
+- assertVisible: Freelance
+- assertVisible: Gift
+- assertVisible: Investment
+- assertVisible: Other Income
+- assertVisible: Salary
+- assertVisible: Savings

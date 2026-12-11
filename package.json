@@ -9,7 +9,8 @@
     "web": "expo start --web",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "e2e": "e2e/run.sh"
   },
   "dependencies": {
     "@expo/metro-runtime": "~6.1.2",

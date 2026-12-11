@@ -259,6 +259,7 @@ export default function GoalFormSheet({ isOpen, onClose, goal = null, onDelete }
               <Text style={[styles.sectionLabel, { color: subTextColor }]}>Name</Text>
               <TextInput
                 style={[styles.textInput, { backgroundColor: inputBg, borderColor: attempted && !name.trim() ? '#F44336' : borderColor, color: textColor }]}
+                testID="goal-name"
                 value={name}
                 onChangeText={setName}
                 placeholder="e.g. Japan trip"
@@ -276,6 +277,7 @@ export default function GoalFormSheet({ isOpen, onClose, goal = null, onDelete }
                 <Text style={[styles.currencySymbol, { color: subTextColor }]}>{currencySymbol}</Text>
                 <TextInput
                   style={[styles.amountInput, { color: textColor }]}
+                  testID="goal-target"
                   value={amount}
                   onChangeText={setAmount}
                   placeholder="0.00"
@@ -295,7 +297,7 @@ export default function GoalFormSheet({ isOpen, onClose, goal = null, onDelete }
                   Kept in {liveGoal!.account_name}. Release the money first to move this goal to another account.
                 </Text>
               ) : (
-                <AccountCardPicker accounts={accounts} selectedId={accountId} onSelect={setAccountId} />
+                <AccountCardPicker testID="goal-account" accounts={accounts} selectedId={accountId} onSelect={setAccountId} />
               )}
 
               {/* Target date (optional) */}
@@ -312,7 +314,7 @@ export default function GoalFormSheet({ isOpen, onClose, goal = null, onDelete }
                   {targetDate && <MaterialIcons name="check" size={14} color={onAccentColor} />}
                 </View>
               </TouchableOpacity>
-              {targetDate && <DatePickerField date={targetDate} onChange={setTargetDate} />}
+              {targetDate && <DatePickerField testID="goal-target-date" date={targetDate} onChange={setTargetDate} />}
 
               <ColorIconPicker
                 color={color}

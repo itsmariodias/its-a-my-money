@@ -1,0 +1,57 @@
+appId: com.itsmariodias.itsamymoney
+name: export-reset-import
+tags:
+  - smoke
+---
+- runFlow: ../subflows/start-fresh.yaml
+- runFlow: ../subflows/import-baseline.yaml
+- runFlow: ../subflows/assert-baseline-totals.yaml
+
+# Export to Download/e2e. Android asks for the folder the first time.
+- tapOn: Settings
+- scrollUntilVisible:
+    element:
+      id: settings-export-data
+- tapOn:
+    id: settings-export-data
+- tapOn: Download
+- tapOn: e2e
+- tapOn: Use this folder
+- tapOn: Allow
+- assertVisible: Export Successful
+- assertVisible: .*its-a-my-money-2026-06-17\.json
+- tapOn: OK
+
+- scrollUntilVisible:
+    element:
+      id: settings-reset
+- tapOn:
+    id: settings-reset
+- tapOn:
+    id: reset-confirm
+- assertVisible: Reset Successful
+- tapOn: OK
+- tapOn: Close settings
+- assertVisible: No transactions found for this period
+- tapOn:
+    id: tab-accounts
+- assertVisible: Cash, balance \$0\.00
+- assertNotVisible: Checking, .*
+
+# Import it back, keeping the preferences the reset left behind.
+- runFlow:
+    file: ../subflows/pick-backup.yaml
+    env:
+      FILE: its-a-my-money-2026-06-17\.json
+- tapOn:
+    id: import-restore-preferences
+- assertVisible:
+    id: import-restore-preferences
+    checked: false
+- runFlow: ../subflows/confirm-import.yaml
+- runFlow: ../subflows/assert-baseline-totals.yaml
+
+- launchApp
+- runFlow: ../subflows/assert-baseline-totals.yaml
+# The default date format from the reset, not the backup's. Last, so it can't hide a wrong total.
+- assertVisible: Salary, \+\$3,000\.00, 01/06/2026

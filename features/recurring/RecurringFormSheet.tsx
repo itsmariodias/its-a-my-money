@@ -295,8 +295,9 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
     onPanResponderTerminate: () => snapBack(),
   })).current;
 
-  const renderAccountList = (selectedId: number | null, onSelect: (id: number) => void, scrollRef: React.RefObject<ScrollView | null>, excludeId?: number | null) => (
+  const renderAccountList = (testID: string, selectedId: number | null, onSelect: (id: number) => void, scrollRef: React.RefObject<ScrollView | null>, excludeId?: number | null) => (
     <AccountCardPicker
+      testID={testID}
       accounts={accounts.filter((a) => a.id !== excludeId)}
       selectedId={selectedId}
       onSelect={onSelect}
@@ -354,6 +355,7 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
                 <Text style={[styles.currencySymbol, { color: subTextColor }]}>{currencySymbol}</Text>
                 <TextInput
                   style={[styles.amountInput, { color: textColor }]}
+                  testID="recurring-amount"
                   value={amount}
                   onChangeText={setAmount}
                   placeholder="0.00"
@@ -455,13 +457,13 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
                       <MaterialIcons name="swap-vert" size={22} color={accentColor} />
                     </TouchableOpacity>
                   </View>
-                  {renderAccountList(fromAccountId, setFromAccountId, accountScrollRef, toAccountId)}
+                  {renderAccountList('recurring-from', fromAccountId, setFromAccountId, accountScrollRef, toAccountId)}
                   {attempted && !fromAccountId && (
                     <Text style={styles.errorText}>Please select a source account</Text>
                   )}
 
                   <Text style={[styles.sectionLabel, { color: subTextColor }]}>To</Text>
-                  {renderAccountList(toAccountId, setToAccountId, toAccountScrollRef, fromAccountId)}
+                  {renderAccountList('recurring-to', toAccountId, setToAccountId, toAccountScrollRef, fromAccountId)}
                   {attempted && (!toAccountId || toAccountId === fromAccountId) && (
                     <Text style={styles.errorText}>Please select a different destination account</Text>
                   )}
@@ -480,7 +482,7 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
               ) : (
                 <>
                   <Text style={[styles.sectionLabel, { color: subTextColor }]}>Account</Text>
-                  {renderAccountList(fromAccountId, setFromAccountId, accountScrollRef)}
+                  {renderAccountList('recurring-account', fromAccountId, setFromAccountId, accountScrollRef)}
                   {attempted && !fromAccountId && (
                     <Text style={styles.errorText}>Please select an account</Text>
                   )}
@@ -490,6 +492,7 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
               {/* Start date — in edit mode, cannot move earlier than the original start date */}
               <Text style={[styles.sectionLabel, { color: subTextColor }]}>Start Date</Text>
               <DatePickerField
+                testID="recurring-start"
                 date={startDate}
                 onChange={setStartDate}
                 minDate={recurring ? recurring.start_date : undefined}
@@ -500,13 +503,16 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
                 style={localStyles.endDateToggle}
                 onPress={() => setEndDate(endDate ? null : todayString())}
                 activeOpacity={0.7}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: endDate != null }}
+                accessibilityLabel="Set an end date"
               >
                 <Text style={[localStyles.endDateToggleLabel, { color: subTextColor }]}>End Date</Text>
                 <View style={[localStyles.checkbox, { borderColor: endDate ? accentColor : borderColor, backgroundColor: endDate ? accentColor : 'transparent' }]}>
                   {endDate && <MaterialIcons name="check" size={14} color={onAccentColor} />}
                 </View>
               </TouchableOpacity>
-              {endDate && <DatePickerField date={endDate} onChange={setEndDate} minDate={startDate} />}
+              {endDate && <DatePickerField testID="recurring-end" date={endDate} onChange={setEndDate} minDate={startDate} />}
               {attempted && endDate && endDate < startDate && (
                 <Text style={styles.errorText}>End date must be after start date</Text>
               )}
@@ -515,6 +521,7 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
               <Text style={[styles.sectionLabel, { color: subTextColor }]}>Note (optional)</Text>
               <TextInput
                 style={[styles.noteInput, { backgroundColor: inputBg, borderColor, color: textColor, fontSize: 15 }]}
+                testID="recurring-note"
                 value={note}
                 onChangeText={setNote}
                 placeholder="Add a note..."

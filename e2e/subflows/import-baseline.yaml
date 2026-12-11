@@ -1,0 +1,7 @@
+appId: com.itsmariodias.itsamymoney
+---
+- runFlow:
+    file: pick-backup.yaml
+    env:
+      FILE: baseline\.json
+- runFlow: confirm-import.yaml

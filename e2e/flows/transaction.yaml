@@ -1,0 +1,103 @@
+appId: com.itsmariodias.itsamymoney
+name: transaction
+tags:
+  - smoke
+---
+- runFlow: ../subflows/start-fresh.yaml
+
+# Validation, then an income.
+- tapOn:
+    id: fab
+- tapOn:
+    id: fab-transaction
+# The keyboard opens with the sheet and covers the Save button.
+- hideKeyboard
+- tapOn: Save Transaction
+- assertVisible: Enter a valid amount greater than 0
+- assertVisible: Please select a category
+- tapOn:
+    id: transaction-amount
+- inputText: "1500"
+- hideKeyboard
+- tapOn: Income
+- tapOn: Salary
+- tapOn: Save Transaction
+- assertVisible:
+    id: dashboard-balance
+    text: \$1,500\.00
+- assertVisible:
+    id: dashboard-income
+    text: \$1,500\.00
+
+# Two expenses in a row: the category is kept, the amount and note are cleared.
+- tapOn:
+    id: fab
+- tapOn:
+    id: fab-transaction
+- tapOn:
+    id: transaction-amount
+- inputText: "25.50"
+- hideKeyboard
+- tapOn: Food
+- scrollUntilVisible:
+    element:
+      id: transaction-note
+- tapOn:
+    id: transaction-note
+- inputText: Groceries
+- hideKeyboard
+- tapOn: Save & Add Another
+- scrollUntilVisible:
+    element:
+      id: transaction-amount
+    direction: UP
+- assertNotVisible:
+    id: transaction-amount
+    text: 25\.50
+- tapOn:
+    id: transaction-amount
+- inputText: "4.50"
+- hideKeyboard
+- tapOn: Save Transaction
+- assertVisible:
+    id: dashboard-balance
+    text: \$1,470\.00
+- assertVisible:
+    id: dashboard-expenses
+    text: \$30\.00
+- runFlow: ../subflows/wait-for-snackbar.yaml
+- tapOn:
+    id: tab-transactions
+- assertVisible: Cash · Groceries
+- assertVisible: Food, -\$4\.50, 17/06/2026
+
+# Edit one and delete the other.
+- tapOn: Food, -\$25\.50, 17/06/2026
+- tapOn:
+    id: transaction-amount
+- eraseText
+- inputText: "30.50"
+- hideKeyboard
+- tapOn: Save Changes
+- assertVisible: Food, -\$30\.50, 17/06/2026
+- assertNotVisible: Food, -\$25\.50, 17/06/2026
+- tapOn: Food, -\$4\.50, 17/06/2026
+- scrollUntilVisible:
+    element: Delete Transaction
+- tapOn: Delete Transaction
+- assertVisible: Delete Transaction\?
+- tapOn: Delete
+- assertNotVisible: Food, -\$4\.50, 17/06/2026
+- runFlow: ../subflows/wait-for-snackbar.yaml
+
+- tapOn:
+    id: tab-dashboard
+- assertVisible:
+    id: dashboard-balance
+    text: \$1,469\.50
+- assertVisible:
+    id: dashboard-expenses
+    text: \$30\.50
+- tapOn:
+    id: tab-accounts
+- assertVisible: Cash, balance \$1,469\.50

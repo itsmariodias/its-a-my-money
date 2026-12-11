@@ -259,6 +259,7 @@ export default function TransferSheet({ isOpen, onClose, transfer = null, onDele
               <Text style={[styles.currencySymbol, { color: subTextColor }]}>{fromSymbol}</Text>
               <TextInput
                 style={[styles.amountInput, { color: textColor }]}
+                testID="transfer-amount"
                 value={amount}
                 onChangeText={setAmount}
                 placeholder="0.00"
@@ -280,6 +281,7 @@ export default function TransferSheet({ isOpen, onClose, transfer = null, onDele
                   <Text style={[styles.currencySymbol, { color: subTextColor }]}>{toSymbol}</Text>
                   <TextInput
                     style={[styles.amountInput, { color: textColor }]}
+                    testID="transfer-received-amount"
                     value={toAmount}
                     onChangeText={setToAmount}
                     placeholder="0.00"
@@ -299,6 +301,7 @@ export default function TransferSheet({ isOpen, onClose, transfer = null, onDele
             <AccountCardPicker
               accounts={accounts}
               selectedId={fromAccountId}
+              testID="transfer-from"
               onSelect={(id) => {
                 if (id === toAccountId) {
                   setToAccountId(fromAccountId);
@@ -314,6 +317,7 @@ export default function TransferSheet({ isOpen, onClose, transfer = null, onDele
             <AccountCardPicker
               accounts={accounts}
               selectedId={toAccountId}
+              testID="transfer-to"
               onSelect={(id) => {
                 if (id === fromAccountId) {
                   setFromAccountId(toAccountId);
@@ -329,12 +333,13 @@ export default function TransferSheet({ isOpen, onClose, transfer = null, onDele
 
             {/* Date */}
             <Text style={[styles.sectionLabel, { color: subTextColor }]}>Date</Text>
-            <DatePickerField date={date} onChange={setDate} />
+            <DatePickerField testID="transfer-date" date={date} onChange={setDate} />
 
             {/* Note */}
             <Text style={[styles.sectionLabel, { color: subTextColor }]}>Note (optional)</Text>
             <TextInput
               style={[styles.noteInput, { backgroundColor: inputBg, borderColor, color: textColor, fontSize: 15 }]}
+              testID="transfer-note"
               value={note}
               onChangeText={setNote}
               placeholder="Add a note..."

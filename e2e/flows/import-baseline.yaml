@@ -1,0 +1,23 @@
+appId: com.itsmariodias.itsamymoney
+name: import-baseline
+tags:
+  - smoke
+---
+- runFlow: ../subflows/start-fresh.yaml
+- runFlow:
+    file: ../subflows/pick-backup.yaml
+    env:
+      FILE: baseline\.json
+- assertVisible: 4 accounts · 5 categories
+- assertVisible: 12 transactions · 3 transfers
+- assertVisible:
+    id: import-restore-preferences
+    checked: true
+- runFlow: ../subflows/confirm-import.yaml
+- runFlow: ../subflows/assert-baseline-totals.yaml
+# The backup's date format, not the app's default.
+- assertVisible: Salary, \+\$3,000\.00, 2026-06-01
+
+- launchApp
+- runFlow: ../subflows/assert-baseline-totals.yaml
+- assertVisible: Salary, \+\$3,000\.00, 2026-06-01

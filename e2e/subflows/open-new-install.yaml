@@ -1,0 +1,11 @@
+# The app as it is right after installing, with no data.
+appId: com.itsmariodias.itsamymoney
+---
+# Clearing the data of an open app makes Android remove its task a moment later, which can kill the
+# next launch. Stopping it first avoids that.
+- stopApp
+- clearState
+- waitForAnimationToEnd
+- launchApp
+- assertVisible:
+    id: dashboard-balance

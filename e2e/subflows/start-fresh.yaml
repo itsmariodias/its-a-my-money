@@ -1,0 +1,7 @@
+# A new install, restarted once: the first session after an install behaves differently (#63).
+appId: com.itsmariodias.itsamymoney
+---
+- runFlow: open-new-install.yaml
+- launchApp
+- assertVisible:
+    id: dashboard-balance

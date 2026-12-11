@@ -1,0 +1,17 @@
+# Opens Settings and picks ${FILE} from Download/e2e. Ends on the import confirmation.
+appId: com.itsmariodias.itsamymoney
+---
+- tapOn: Settings
+- scrollUntilVisible:
+    element:
+      id: settings-import-data
+- tapOn:
+    id: settings-import-data
+- tapOn: Show roots
+# The picker reopens where it was last used, so "Downloads" can also be a breadcrumb behind the drawer.
+- tapOn:
+    id: android:id/title
+    text: Downloads
+- tapOn: e2e
+- tapOn: ${FILE}
+- assertVisible: Import Backup\?

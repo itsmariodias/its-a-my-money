@@ -381,6 +381,9 @@ function CategoryFilterBar({
           style={filterStyles.toggleBtn}
           onPress={viewMode === 'grouped' ? onToggleViewMode : undefined}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="List view"
+          accessibilityState={{ selected: viewMode === 'list' }}
         >
           <MaterialIcons
             name="view-list"
@@ -392,6 +395,9 @@ function CategoryFilterBar({
           style={filterStyles.toggleBtn}
           onPress={viewMode === 'list' ? onToggleViewMode : undefined}
           activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Group by category"
+          accessibilityState={{ selected: viewMode === 'grouped' }}
         >
           <MaterialIcons
             name="table-rows"

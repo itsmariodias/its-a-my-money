@@ -258,6 +258,7 @@ export default function TabLayout() {
           {showAccountFilter && (
             <TouchableOpacity
               style={styles.accountBtn}
+              testID="account-filter"
               onPress={() => setAccountDropdownOpen((v) => !v)}
               hitSlop={8}
               activeOpacity={0.7}
@@ -288,6 +289,7 @@ export default function TabLayout() {
           <View style={[styles.accountDropdown, { backgroundColor: bg, borderColor, zIndex: 50, top: insets.top + HEADER_HEIGHT }]}>
             <TouchableOpacity
               style={[styles.accountDropdownItem, { borderBottomColor: borderColor }]}
+              testID="account-filter-all"
               onPress={() => { setSelectedAccountId(null); setAccountDropdownOpen(false); }}
             >
               <MaterialIcons name="layers" size={18} color={accentColor} />
@@ -298,6 +300,7 @@ export default function TabLayout() {
               <TouchableOpacity
                 key={acc.id}
                 style={[styles.accountDropdownItem, { borderBottomColor: borderColor }]}
+                testID={`account-filter-${acc.name}`}
                 onPress={() => { setSelectedAccountId(acc.id); setAccountDropdownOpen(false); }}
               >
                 <View style={[styles.accountBtnIcon, { backgroundColor: acc.color ?? '#55A3FF' }]}>
@@ -337,6 +340,7 @@ export default function TabLayout() {
             <TouchableOpacity
               key={tab.name}
               style={styles.tabItem}
+              testID={`tab-${tab.label.toLowerCase()}`}
               onPress={() => router.navigate(tab.href as any)}
               activeOpacity={0.7}
               accessibilityRole="tab"
@@ -373,6 +377,7 @@ export default function TabLayout() {
             <Text style={[styles.fabSpeedLabel, { backgroundColor: bg, color: textColor, borderColor, opacity: accounts.length < 2 ? 0.4 : 1 }]}>Transfer</Text>
             <TouchableOpacity
               style={[styles.fabSpeedBtn, { backgroundColor: bg, borderColor, opacity: accounts.length < 2 ? 0.4 : 1 }]}
+              testID="fab-transfer"
               onPress={() => { collapseFab(); openTransfer(); }}
               activeOpacity={0.8}
               disabled={accounts.length < 2}
@@ -400,6 +405,7 @@ export default function TabLayout() {
             <Text style={[styles.fabSpeedLabel, { backgroundColor: bg, color: textColor, borderColor }]}>Transaction</Text>
             <TouchableOpacity
               style={[styles.fabSpeedBtn, { backgroundColor: bg, borderColor }]}
+              testID="fab-transaction"
               onPress={() => { collapseFab(); openAddTx(); }}
               activeOpacity={0.8}
               accessibilityRole="button"
@@ -412,6 +418,7 @@ export default function TabLayout() {
           {/* Main FAB */}
           <TouchableOpacity
             style={[styles.fab, { bottom: fabBottom, backgroundColor: accentColor }]}
+            testID="fab"
             onPress={fabExpanded ? collapseFab : expandFab}
             activeOpacity={0.85}
             accessibilityRole="button"

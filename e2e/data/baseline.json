@@ -1,0 +1,322 @@
+{
+  "version": 1,
+  "exported_at": "2026-06-17T06:30:00.000Z",
+  "accounts": [
+    {
+      "id": 1,
+      "name": "Checking",
+      "initial_balance": 1000,
+      "currency": "USD",
+      "color": "#2196F3",
+      "icon": "account-balance",
+      "account_type": "cash",
+      "current_value": null,
+      "created_at": "2026-04-01 09:00:00"
+    },
+    {
+      "id": 2,
+      "name": "Savings",
+      "initial_balance": 5000,
+      "currency": "USD",
+      "color": "#009688",
+      "icon": "savings",
+      "account_type": "cash",
+      "current_value": null,
+      "created_at": "2026-04-01 09:00:00"
+    },
+    {
+      "id": 3,
+      "name": "Euro Travel",
+      "initial_balance": 200,
+      "currency": "EUR",
+      "color": "#FF9800",
+      "icon": "account-balance-wallet",
+      "account_type": "cash",
+      "current_value": null,
+      "created_at": "2026-04-01 09:00:00"
+    },
+    {
+      "id": 4,
+      "name": "Brokerage",
+      "initial_balance": 2000,
+      "currency": "USD",
+      "color": "#673AB7",
+      "icon": "trending-up",
+      "account_type": "investment",
+      "current_value": 2500,
+      "created_at": "2026-04-01 09:00:00"
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "name": "House",
+      "type": "expense",
+      "color": "#795548",
+      "icon": "home",
+      "is_default": 1
+    },
+    {
+      "id": 2,
+      "name": "Food",
+      "type": "expense",
+      "color": "#4CAF50",
+      "icon": "local-grocery-store",
+      "is_default": 1
+    },
+    {
+      "id": 3,
+      "name": "Transport",
+      "type": "expense",
+      "color": "#3F51B5",
+      "icon": "directions-bus",
+      "is_default": 1
+    },
+    {
+      "id": 4,
+      "name": "Books",
+      "type": "expense",
+      "color": "#8D6E63",
+      "icon": "menu-book",
+      "is_default": 0
+    },
+    {
+      "id": 5,
+      "name": "Salary",
+      "type": "income",
+      "color": "#4CAF50",
+      "icon": "work",
+      "is_default": 1
+    }
+  ],
+  "transactions": [
+    {
+      "id": 1,
+      "amount": 3000,
+      "type": "income",
+      "category_id": 5,
+      "account_id": 1,
+      "note": "April pay",
+      "date": "2026-04-01",
+      "recurring_transaction_id": null,
+      "created_at": "2026-04-01 09:00:00"
+    },
+    {
+      "id": 2,
+      "amount": 1200,
+      "type": "expense",
+      "category_id": 1,
+      "account_id": 1,
+      "note": "April rent",
+      "date": "2026-04-02",
+      "recurring_transaction_id": null,
+      "created_at": "2026-04-02 09:00:00"
+    },
+    {
+      "id": 3,
+      "amount": 150.25,
+      "type": "expense",
+      "category_id": 2,
+      "account_id": 1,
+      "note": "Groceries",
+      "date": "2026-04-10",
+      "recurring_transaction_id": null,
+      "created_at": "2026-04-10 09:00:00"
+    },
+    {
+      "id": 4,
+      "amount": 3000,
+      "type": "income",
+      "category_id": 5,
+      "account_id": 1,
+      "note": "May pay",
+      "date": "2026-05-01",
+      "recurring_transaction_id": null,
+      "created_at": "2026-05-01 09:00:00"
+    },
+    {
+      "id": 5,
+      "amount": 1200,
+      "type": "expense",
+      "category_id": 1,
+      "account_id": 1,
+      "note": "May rent",
+      "date": "2026-05-02",
+      "recurring_transaction_id": null,
+      "created_at": "2026-05-02 09:00:00"
+    },
+    {
+      "id": 6,
+      "amount": 180.5,
+      "type": "expense",
+      "category_id": 2,
+      "account_id": 1,
+      "note": "Groceries",
+      "date": "2026-05-12",
+      "recurring_transaction_id": null,
+      "created_at": "2026-05-12 09:00:00"
+    },
+    {
+      "id": 7,
+      "amount": 3000,
+      "type": "income",
+      "category_id": 5,
+      "account_id": 1,
+      "note": "June pay",
+      "date": "2026-06-01",
+      "recurring_transaction_id": null,
+      "created_at": "2026-06-01 09:00:00"
+    },
+    {
+      "id": 8,
+      "amount": 1200,
+      "type": "expense",
+      "category_id": 1,
+      "account_id": 1,
+      "note": "June rent",
+      "date": "2026-06-02",
+      "recurring_transaction_id": null,
+      "created_at": "2026-06-02 09:00:00"
+    },
+    {
+      "id": 9,
+      "amount": 84.3,
+      "type": "expense",
+      "category_id": 2,
+      "account_id": 1,
+      "note": "Groceries",
+      "date": "2026-06-05",
+      "recurring_transaction_id": null,
+      "created_at": "2026-06-05 09:00:00"
+    },
+    {
+      "id": 10,
+      "amount": 45,
+      "type": "expense",
+      "category_id": 3,
+      "account_id": 1,
+      "note": "Bus pass",
+      "date": "2026-06-09",
+      "recurring_transaction_id": null,
+      "created_at": "2026-06-09 09:00:00"
+    },
+    {
+      "id": 11,
+      "amount": 30,
+      "type": "expense",
+      "category_id": 2,
+      "account_id": 3,
+      "note": "Lunch in Lisbon",
+      "date": "2026-06-14",
+      "recurring_transaction_id": null,
+      "created_at": "2026-06-14 09:00:00"
+    },
+    {
+      "id": 12,
+      "amount": 20.2,
+      "type": "expense",
+      "category_id": 4,
+      "account_id": 1,
+      "note": "Novel",
+      "date": "2026-06-16",
+      "recurring_transaction_id": null,
+      "created_at": "2026-06-16 09:00:00"
+    }
+  ],
+  "transfers": [
+    {
+      "id": 1,
+      "from_account_id": 1,
+      "to_account_id": 2,
+      "amount": 500,
+      "to_amount": null,
+      "note": "Monthly saving",
+      "date": "2026-05-15",
+      "recurring_transaction_id": null,
+      "created_at": "2026-05-15 09:00:00"
+    },
+    {
+      "id": 2,
+      "from_account_id": 1,
+      "to_account_id": 4,
+      "amount": 300,
+      "to_amount": null,
+      "note": "Buy funds",
+      "date": "2026-06-03",
+      "recurring_transaction_id": null,
+      "created_at": "2026-06-03 09:00:00"
+    },
+    {
+      "id": 3,
+      "from_account_id": 1,
+      "to_account_id": 3,
+      "amount": 100,
+      "to_amount": 92.5,
+      "note": "Trip money",
+      "date": "2026-06-10",
+      "recurring_transaction_id": null,
+      "created_at": "2026-06-10 09:00:00"
+    }
+  ],
+  "recurring_transactions": [
+    {
+      "id": 1,
+      "amount": 1200,
+      "kind": "transaction",
+      "type": "expense",
+      "category_id": 1,
+      "account_id": 1,
+      "to_account_id": null,
+      "note": "Rent",
+      "frequency": "monthly",
+      "start_date": "2026-07-02",
+      "end_date": null,
+      "next_due_date": "2026-07-02",
+      "is_active": 1,
+      "created_at": "2026-06-02 09:00:00"
+    }
+  ],
+  "budgets": [
+    {
+      "id": 1,
+      "category_id": 2,
+      "amount": 400,
+      "period": "monthly",
+      "currency": "USD",
+      "created_at": "2026-04-01 09:00:00"
+    }
+  ],
+  "goals": [
+    {
+      "id": 1,
+      "name": "Japan trip",
+      "icon": "flight",
+      "color": "#E91E63",
+      "account_id": 2,
+      "target_amount": 2000,
+      "target_date": null,
+      "archived_at": null,
+      "created_at": "2026-05-15 09:00:00"
+    }
+  ],
+  "goal_allocations": [
+    {
+      "id": 1,
+      "goal_id": 1,
+      "amount": 600,
+      "date": "2026-05-15",
+      "transaction_id": null,
+      "note": null,
+      "created_at": "2026-05-15 09:00:00"
+    }
+  ],
+  "settings": {
+    "currency": "USD",
+    "accent_color": null,
+    "number_format": "en-US",
+    "biometric_lock": "false",
+    "theme_id": null,
+    "show_pct_change": "true",
+    "date_format": "YYYY-MM-DD"
+  }
+}

@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Runs the Maestro flows against a release APK on the one connected Android emulator.
+# WIPES the app's data on that emulator.
+#
+# Usage: e2e/run.sh <apk> [maestro test options]
+set -euo pipefail
+
+APP_ID=com.itsmariodias.itsamymoney
+# Budgets, forecasts and recurring items depend on today's date, so it is always 17 June 2026, 12:00 UTC.
+FIXED_TIME_MS=1781697600000
+DEVICE_FOLDER=/sdcard/Download/e2e
+E2E_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+if [[ $# -lt 1 || ! -f "$1" ]]; then
+  echo "Usage: e2e/run.sh <apk> [maestro test options]" >&2
+  exit 2
+fi
+apk=$1
+shift
+
+devices=$(adb devices | awk 'NR > 1 && $2 == "device" { print $1 }')
+if [[ $(grep -c . <<< "$devices") -ne 1 ]]; then
+  echo "Connect exactly one emulator. Found: ${devices:-none}" >&2
+  exit 1
+fi
+if [[ $(adb -s "$devices" shell getprop ro.boot.qemu | tr -d '\r') != 1 ]]; then
+  echo "$devices is not an emulator. The flows delete the app's data, so they never run on a real device." >&2
+  exit 1
+fi
+export ANDROID_SERIAL=$devices
+
+adb shell settings put global auto_time 0
+adb shell settings put global auto_time_zone 0
+adb shell su 0 cmd alarm set-timezone UTC
+adb shell su 0 cmd alarm set-time "$FIXED_TIME_MS"
+
+# Demo mode keeps the status bar the same in every screenshot.
+adb shell settings put global sysui_demo_allowed 1
+demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
+demo enter
+demo clock -e hhmm 1200
+demo notifications -e visible false
+demo battery -e level 100 -e plugged false
+demo network -e wifi show -e level 4 -e fully true -e mobile hide
+
+# Uninstalling first also allows an APK signed with a different key.
+if adb shell pm list packages "$APP_ID" | grep -q "$APP_ID"; then
+  adb uninstall "$APP_ID"
+fi
+adb install "$apk"
+
+# The file picker reopens where it was last used, so start each run from its defaults.
+adb shell pm clear com.google.android.documentsui
+adb shell rm -rf "$DEVICE_FOLDER"
+adb shell mkdir -p "$DEVICE_FOLDER"
+adb push "$E2E_DIR/data/baseline.json" "$DEVICE_FOLDER/"
+adb shell content call --uri content://media --method scan_volume --arg external_primary
+
+maestro --device "$ANDROID_SERIAL" test "$@" "$E2E_DIR"

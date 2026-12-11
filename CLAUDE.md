@@ -68,6 +68,9 @@ pnpm lint
 
 # Type-check
 pnpm typecheck
+
+# Run the E2E flows on the connected Android emulator (wipes the app's data there)
+pnpm e2e path/to/app-release.apk
 ```
 
 ## Testing
@@ -98,6 +101,7 @@ constants/currencies.test.ts          # formatAmount, getCurrencySymbol
 constants/dateFormats.test.ts         # formatDate, isValidDateFormat
 constants/theme.test.ts               # getColors, ACCENT_COLORS
 db/index.test.ts                      # DB hook SQL verification
+e2e/data/baseline.test.ts             # The E2E backup file passes isValidExport
 features/accounts/balanceUtils.test.ts
 features/accounts/currencyUtils.test.ts
 features/accounts/useAccountsStore.test.ts
@@ -133,6 +137,16 @@ shared/periodUtils.test.ts
 shared/saveToExportFolder.test.ts
 shared/store/useUIStore.test.ts
 ```
+
+### E2E flows (Maestro)
+`e2e/` holds Maestro flows that drive a release APK on an Android emulator. They cover what Jest cannot: real SQLite, import/export through the system file picker, and restarts.
+
+- **Build the APK first**: `npx expo prebuild --platform android --clean`, then `./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a` in `android/` with JDK 17 (`x86_64` on Intel and in CI).
+- **Emulator only**: `e2e/run.sh` refuses real devices because it uninstalls the app. The emulator needs a `google_apis` image: the script uses root to set the clock to 17 June 2026, so date-based figures never change.
+- **Each flow is a user journey** (`e2e/flows/`) that sets up its own data and asserts the correct behaviour, even where a known bug makes it fail. Don't write flows for single bugs. Steps used by several flows go in `e2e/subflows/`.
+- **`e2e/data/baseline.json`** is the made-up backup the flows import. Work out expected totals from the file, not from the app's screen.
+- **Finding elements**: use visible text where it is unique, and a kebab-case `testID` (`transaction-amount`, `settings-import-data`) for inputs, amounts and repeated text. `AccountCardPicker` and `DatePickerField` require one. Keep existing IDs when moving or restyling a component.
+- **`e2e/flows/screens.yaml` is the one flow that isn't a journey**: it captures 20 screens for the visual comparison in Argos. Add a new screen there through `subflows/capture.yaml`, and open sheets on existing items so no cursor blinks. Skip it locally with `--exclude-tags=screenshots`. The repo and its screenshots are public, so never run it with a real backup.
 
 ## Architecture
 
@@ -312,6 +326,7 @@ eas.json                              # EAS Build profiles (development + produc
   workflows/
     ci.yml                            # Lint + type-check on push/PR
     build-android.yml                 # Signed APK build on tag push (v*)
+    e2e.yml                           # Maestro flows on an emulator, started by hand
 ```
 
 ### Data Layer
@@ -354,11 +369,11 @@ All sheets (`AddTransactionSheet`, `TransferSheet`, `AccountFormSheet`, `Categor
 Components used by multiple features live in `shared/components/`. If you find yourself copying UI logic between two sheets or screens, stop and extract it into a shared component.
 
 Current shared components:
-- **`DatePickerField`** — calendar date picker rendered as a modal popup. Includes month navigation, a year picker grid (years from 1977), and full theme support. Used by both `AddTransactionSheet` and `TransferSheet`. Accepts `date` (YYYY-MM-DD string) and `onChange` callback.
+- **`DatePickerField`** — calendar date picker rendered as a modal popup. Includes month navigation, a year picker grid (years from 1977), and full theme support. Used by both `AddTransactionSheet` and `TransferSheet`. Accepts `date` (YYYY-MM-DD string), an `onChange` callback and a `testID`.
 - **`AccountIcon`** — renders account icons consistently across all screens.
 - **`PeriodSelector`** — month/year navigation used on Dashboard and Transactions.
 - **`CurrencyPicker`** — full-screen searchable currency picker modal. Used by `SettingsScreen`, `AccountFormSheet`, and `BudgetFormSheet`. Accepts `{ visible, selectedCode, onSelect, onClose }`.
-- **`AccountCardPicker`** — the horizontal row of account cards. Used by `AddTransactionSheet`, `TransferSheet` (twice), `RecurringFormSheet`, `GoalFormSheet`, and `StatementSheet`. Accepts `{ accounts, selectedId, onSelect, scrollRef?, allOption? }`; `allOption` (a label) adds a leading card that is selected when `selectedId` is null and calls `onSelect(null)`.
+- **`AccountCardPicker`** — the horizontal row of account cards. Used by `AddTransactionSheet`, `TransferSheet` (twice), `RecurringFormSheet`, `GoalFormSheet`, and `StatementSheet`. Accepts `{ accounts, selectedId, onSelect, testID, scrollRef?, allOption? }`; `allOption` (a label) adds a leading card that is selected when `selectedId` is null and calls `onSelect(null)`.
 - **`SheetFooter`** — the pinned action row at the bottom of every sheet. Accepts `{ primary, secondary? }`, each `{ label, onPress }`.
 - **`DashboardCard`** — the card every Dashboard section sits in. Accepts `{ children, onPress?, accessibilityLabel? }`; with `onPress` the whole card is a button (Budgets, Goals).
 - **`useCarousel` + `CarouselDots`** — a horizontal paged carousel: `useCarousel(pageKeys, pageWidth, verticalPadding?)`. Spread `scrollProps` on an `Animated.ScrollView`, give each page `width: pageWidth`, and wrap each page's content in a View with `onLayout={(e) => onPageLayout(key, e)}` so the height eases between pages of different heights. Heights are stored by page key, never by index: when a page drops out (the forecast on a past period or an investment account), the pages after it shift left without resizing, so they don't re-fire `onLayout`, and an index-keyed height would clip them. `CarouselDots` takes `{ index, onSelect: goTo, accessibilityLabels, activeColor, inactiveColor, size? }`. Used by the Accounts total card (one page per currency) and the Dashboard charts card. It relies on the native horizontal ScrollView winning the gesture over the tab-swipe `PanResponder`.
@@ -559,6 +574,9 @@ All filter state is local to `TransactionsScreen` — nothing in UIStore.
 
 ### CI (`ci.yml`)
 Runs on every push to `main` and on all PRs. Runs `pnpm lint` and `pnpm typecheck`.
+
+### E2E (`e2e.yml`)
+Started by hand from the Actions tab, on any branch; run it before tagging a release. Builds an x86_64 release APK and runs `e2e/run.sh` on an API 34 emulator twice: the journeys, then the `screens` flow, whose images go to Argos for review (`ARGOS_TOKEN` secret). The report and all screenshots are also uploaded as the `e2e-results` artifact. Baselines come only from CI, because rendering differs between emulators.
 
 ### Android APK build (`build-android.yml`)
 Triggers on tag push (`v*`). Uses `expo prebuild --platform android --clean` + Gradle (no EAS account needed). Caches pnpm store and Gradle. Signs with keystore stored as GitHub secrets:

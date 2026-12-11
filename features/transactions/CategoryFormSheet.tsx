@@ -189,6 +189,7 @@ export default function CategoryFormSheet({ isOpen, category, defaultType = 'exp
             </Text>
             <TextInput
               style={[styles.textInput, { backgroundColor: inputBg, borderColor: attempted && !name.trim() ? '#F44336' : borderColor, color: textColor }]}
+              testID="category-name"
               value={name}
               onChangeText={setName}
               placeholder="e.g. Groceries"
