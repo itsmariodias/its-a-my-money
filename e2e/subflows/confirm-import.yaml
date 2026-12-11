@@ -1,0 +1,8 @@
+# Confirms the import and returns to the tab that was open before Settings.
+appId: com.itsmariodias.itsamymoney
+---
+- tapOn:
+    id: import-confirm
+- assertVisible: Import Successful
+- tapOn: OK
+- tapOn: Close settings

@@ -1,0 +1,100 @@
+name: E2E
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: Maestro flows on Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Generate native Android project
+        env:
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          GOOGLE_IOS_CLIENT_ID: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+          GOOGLE_IOS_URL_SCHEME: ${{ secrets.GOOGLE_IOS_URL_SCHEME }}
+        run: npx expo prebuild --platform android --clean
+
+      # Signed with the debug key from the generated project, which is enough for the emulator.
+      - name: Build release APK
+        working-directory: android
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=x86_64
+
+      - name: Install Maestro
+        env:
+          MAESTRO_VERSION: 2.13.0
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Allow hardware acceleration for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # google_apis images allow root, which e2e/run.sh needs to set the clock.
+      - name: Check behaviour
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: false
+          script: e2e/run.sh android/app/build/outputs/apk/release/app-release.apk --exclude-tags=screenshots --format=JUNIT --output=e2e-results/report.xml --test-output-dir=e2e-results/journeys
+
+      # Runs even when a journey failed, so appearance is always compared.
+      - name: Capture screens
+        id: capture
+        if: "!cancelled()"
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: false
+          script: e2e/run.sh android/app/build/outputs/apk/release/app-release.apk --include-tags=screenshots --test-output-dir=e2e-results/screens
+
+      # Only a complete set: Argos would report the missing screens as removed.
+      - name: Upload screens to Argos
+        if: "!cancelled() && steps.capture.outcome == 'success'"
+        env:
+          ARGOS_TOKEN: ${{ secrets.ARGOS_TOKEN }}
+        run: npx --yes @argos-ci/cli@7.2.0 upload e2e-results/screens/*/screens/takeScreenshot
+
+      - name: Upload report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-results
+          path: e2e-results
+          if-no-files-found: ignore

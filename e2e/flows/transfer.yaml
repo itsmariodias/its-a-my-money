@@ -1,0 +1,61 @@
+appId: com.itsmariodias.itsamymoney
+name: transfer
+tags:
+  - smoke
+---
+- runFlow: ../subflows/start-fresh.yaml
+- runFlow: ../subflows/import-baseline.yaml
+
+- tapOn:
+    id: fab
+- tapOn:
+    id: fab-transfer
+- tapOn:
+    id: transfer-amount
+- inputText: "250"
+- hideKeyboard
+- tapOn:
+    text: Checking
+    childOf:
+      id: transfer-from
+- scrollUntilVisible:
+    element:
+      text: Savings
+      childOf:
+        id: transfer-to
+- tapOn:
+    text: Savings
+    childOf:
+      id: transfer-to
+- tapOn: Save Transfer
+
+# Money moved between accounts is neither earned nor spent.
+- assertVisible:
+    id: dashboard-balance
+    text: \$13,019\.75
+- assertVisible:
+    id: dashboard-income
+    text: \$3,000\.00
+- assertVisible:
+    id: dashboard-expenses
+    text: \$1,349\.50
+
+- runFlow: ../subflows/wait-for-snackbar.yaml
+- tapOn:
+    id: tab-accounts
+- assertVisible: Checking, balance \$4,769\.75
+- assertVisible: Savings, balance \$5,750\.00
+
+# Each account shows its own side of the transfer.
+- tapOn:
+    id: tab-transactions
+- tapOn:
+    id: account-filter
+- tapOn:
+    id: account-filter-Checking
+- assertVisible: To Savings, -\$250\.00, .*
+- tapOn:
+    id: account-filter
+- tapOn:
+    id: account-filter-Savings
+- assertVisible: From Checking, \+\$250\.00, .*

@@ -1,0 +1,34 @@
+# The totals of data/baseline.json for June 2026, worked out by hand from the file:
+#   Checking  1,000 + 9,000 pay - 3,600 rent - 415.05 food - 45 bus - 20.20 book - 900 transfers = 5,019.75
+#   Savings   5,000 + 500 = 5,500 (600 of it reserved for the Japan trip goal)
+#   Brokerage 2,500 market value
+#   Euro      200 + 92.50 - 30 = 262.50
+appId: com.itsmariodias.itsamymoney
+---
+- tapOn:
+    id: tab-dashboard
+- assertVisible:
+    id: dashboard-balance
+    text: \$13,019\.75
+- assertVisible: Reserved \$600\.00 · Available \$12,419\.75
+- assertVisible:
+    id: dashboard-income
+    text: \$3,000\.00
+- assertVisible:
+    id: dashboard-expenses
+    text: \$1,349\.50
+- tapOn:
+    id: tab-accounts
+- assertVisible:
+    id: accounts-total-USD
+    text: \$13,019\.75
+- assertVisible: Checking, balance \$5,019\.75
+- assertVisible: Savings, balance \$5,500\.00
+- assertVisible: Euro Travel, balance €262\.50
+- assertVisible: Brokerage, balance \$2,500\.00
+- tapOn:
+    id: tab-transactions
+- assertVisible: Books, -\$20\.20, .*
+- assertVisible: Transport, -\$45\.00, .*
+- scrollUntilVisible:
+    element: Salary, \+\$3,000\.00, .*

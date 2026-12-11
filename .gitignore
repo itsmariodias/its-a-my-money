@@ -49,3 +49,6 @@ monefy_*
 Monefy.*
 # Local screenshot seed data generator (README screenshots)
 /scripts/screenshots/
+
+# E2E reports
+/e2e-results/

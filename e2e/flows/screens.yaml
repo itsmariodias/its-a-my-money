@@ -1,0 +1,183 @@
+# Captures the main screens for the visual comparison in Argos (see .github/workflows/e2e.yml).
+# Sheets are opened on existing items: a new item focuses its first field, and the blinking cursor
+# would make the images differ from run to run.
+appId: com.itsmariodias.itsamymoney
+name: screens
+tags:
+  - screenshots
+---
+- runFlow: ../subflows/start-fresh.yaml
+- runFlow: ../subflows/import-baseline.yaml
+# Settings keeps its scroll position until the app restarts, and the import scrolled it.
+- launchApp
+- assertVisible:
+    id: dashboard-balance
+
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: dashboard
+- tapOn:
+    id: tab-accounts
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: accounts
+- tapOn: Savings, balance .*
+- assertVisible: Edit Account
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: account-sheet
+- back
+
+- tapOn:
+    id: tab-transactions
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: transactions
+- tapOn: Group by category
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: transactions-grouped
+- tapOn: List view
+- tapOn: Books, -\$20\.20, .*
+- assertVisible: Edit Transaction
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: transaction-sheet
+- back
+- tapOn:
+    id: account-filter
+- tapOn:
+    id: account-filter-Checking
+- tapOn: To Euro Travel, .*
+- assertVisible: Edit Transfer
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: transfer-sheet
+- back
+- tapOn:
+    id: account-filter
+- tapOn:
+    id: account-filter-all
+
+- tapOn: Settings
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: settings
+- scrollUntilVisible:
+    element:
+      id: settings-categories
+- tapOn:
+    id: settings-categories
+- assertVisible: Categories
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: categories
+- back
+- scrollUntilVisible:
+    element:
+      id: settings-recurring
+- tapOn:
+    id: settings-recurring
+- assertVisible: Recurring
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: recurring
+- tapOn: Rent
+- assertVisible: Edit Recurring
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: recurring-sheet
+- back
+- back
+- scrollUntilVisible:
+    element:
+      id: settings-budgets
+- tapOn:
+    id: settings-budgets
+- assertVisible: Budgets
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: budgets
+- tapOn: Food
+- assertVisible: Edit Budget
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: budget-sheet
+- back
+- back
+- scrollUntilVisible:
+    element:
+      id: settings-goals
+- tapOn:
+    id: settings-goals
+- assertVisible: Goals
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: goals
+- tapOn: Japan trip
+- assertVisible: Edit Goal
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: goal-sheet
+- back
+- back
+# All the way down, so the page behind the sheet is always at the same position.
+- scrollUntilVisible:
+    element: by @itsmariodias.*
+- scroll
+- tapOn:
+    id: settings-export-statement
+- assertVisible: Export PDF
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: statement-sheet
+- back
+
+- scrollUntilVisible:
+    element:
+      id: settings-theme
+    direction: UP
+- tapOn:
+    id: settings-theme
+- tapOn: Starry Blue
+- launchApp
+- assertVisible:
+    id: dashboard-balance
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: dark-dashboard
+- tapOn:
+    id: tab-transactions
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: dark-transactions
+- tapOn: Books, -\$20\.20, .*
+- assertVisible: Edit Transaction
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: dark-transaction-sheet
+- back
+- tapOn: Settings
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: dark-settings

@@ -1,0 +1,7 @@
+# Takes the screenshot ${NAME} once the screen is completely still.
+appId: com.itsmariodias.itsamymoney
+---
+- waitForAnimationToEnd
+# The wait above ignores tiny changes, such as a fading scrollbar or the last pixel of a sheet's slide.
+- evalScript: ${const end = Date.now() + 2000; while (Date.now() < end) {}}
+- takeScreenshot: ${NAME}
