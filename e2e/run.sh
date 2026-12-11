@@ -34,6 +34,11 @@ adb shell settings put global auto_time_zone 0
 adb shell su 0 cmd alarm set-timezone UTC
 adb shell su 0 cmd alarm set-time "$FIXED_TIME_MS"
 
+# A slow emulator can show "Pixel Launcher isn't responding" over the app. Hide such dialogs, and close
+# one that is already open. If our own app crashes or hangs, its flow still fails.
+adb shell settings put global hide_error_dialogs 1
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null
+
 # Demo mode keeps the status bar the same in every screenshot.
 adb shell settings put global sysui_demo_allowed 1
 demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
