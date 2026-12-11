@@ -210,7 +210,7 @@ export default function StatementSheet({ isOpen, onClose }: Props) {
             <ScrollView showsVerticalScrollIndicator={false}>
               {/* Account */}
               <Text style={[styles.sectionLabel, { color: subTextColor }]}>Account</Text>
-              <AccountCardPicker accounts={accounts} selectedId={accountId} onSelect={setAccountId} allOption="All" />
+              <AccountCardPicker testID="statement-account" accounts={accounts} selectedId={accountId} onSelect={setAccountId} allOption="All" />
 
               {/* Period */}
               <Text style={[styles.sectionLabel, { color: subTextColor }]}>Period</Text>
@@ -233,11 +233,11 @@ export default function StatementSheet({ isOpen, onClose }: Props) {
               <View style={localStyles.dateFields}>
                 <View style={localStyles.dateField}>
                   <Text style={[styles.sectionLabel, { color: subTextColor }]}>From</Text>
-                  <DatePickerField date={range.start} onChange={setStart} />
+                  <DatePickerField testID="statement-start" date={range.start} onChange={setStart} />
                 </View>
                 <View style={localStyles.dateField}>
                   <Text style={[styles.sectionLabel, { color: subTextColor }]}>To</Text>
-                  <DatePickerField date={range.end} onChange={setEnd} minDate={range.start} />
+                  <DatePickerField testID="statement-end" date={range.end} onChange={setEnd} minDate={range.start} />
                 </View>
               </View>
 

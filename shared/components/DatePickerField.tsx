@@ -24,9 +24,11 @@ interface Props {
   date: string;
   onChange: (date: string) => void;
   minDate?: string;
+  /** On the field itself; the calendar's days become `<testID>-calendar.day_YYYY-MM-DD`. */
+  testID: string;
 }
 
-export default function DatePickerField({ date, onChange, minDate }: Props) {
+export default function DatePickerField({ date, onChange, minDate, testID }: Props) {
   const { accentColor, onAccentColor, cardBg: bg, textColor, subColor: subTextColor, inputBg, borderColor } = useAppTheme();
   const dateFormat = useSettingsStore((s) => s.dateFormat);
   const styles = { ...sheetStyles, ...localStyles };
@@ -49,6 +51,7 @@ export default function DatePickerField({ date, onChange, minDate }: Props) {
   return (
     <>
       <TouchableOpacity
+        testID={testID}
         style={[styles.dateRow, { backgroundColor: inputBg, borderColor }]}
         onPress={() => { setCalendarMonth(monthKeyOf(date)); setShowYearPicker(false); setShowDatePicker(true); }}
         activeOpacity={0.7}
@@ -107,6 +110,7 @@ export default function DatePickerField({ date, onChange, minDate }: Props) {
                 </View>
                 <Calendar
                   key={calendarKey}
+                  testID={`${testID}-calendar`}
                   current={firstDayOfMonth(calendarMonth)}
                   minDate={minDate}
                   markedDates={{ [date]: { selected: true, selectedColor: accentColor } }}

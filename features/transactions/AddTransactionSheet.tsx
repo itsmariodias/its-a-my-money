@@ -329,6 +329,7 @@ export default function AddTransactionSheet({ isOpen, onClose, transaction = nul
               <Text style={[styles.currencySymbol, { color: subTextColor }]}>{currencySymbol}</Text>
               <TextInput
                 style={[styles.amountInput, { color: textColor }]}
+                testID="transaction-amount"
                 value={amount}
                 onChangeText={setAmount}
                 placeholder="0.00"
@@ -426,6 +427,7 @@ export default function AddTransactionSheet({ isOpen, onClose, transaction = nul
             <AccountCardPicker
               accounts={accounts}
               selectedId={selectedAccountId}
+              testID="transaction-account"
               onSelect={selectAccount}
               scrollRef={accountScrollRef}
             />
@@ -445,12 +447,13 @@ export default function AddTransactionSheet({ isOpen, onClose, transaction = nul
 
             {/* Date */}
             <Text style={[styles.sectionLabel, { color: subTextColor }]}>Date</Text>
-            <DatePickerField date={date} onChange={setDate} />
+            <DatePickerField testID="transaction-date" date={date} onChange={setDate} />
 
             {/* Note */}
             <Text style={[styles.sectionLabel, { color: subTextColor }]}>Note (optional)</Text>
             <TextInput
               style={[styles.noteInput, { backgroundColor: inputBg, borderColor, color: textColor, fontSize: 15 }]}
+              testID="transaction-note"
               value={note}
               onChangeText={setNote}
               placeholder="Add a note..."

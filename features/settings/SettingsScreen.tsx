@@ -429,7 +429,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
 
         <Text style={[styles.sectionLabel, { color: subColor }]}>Preferences</Text>
         <View style={[styles.card, { backgroundColor: cardBg, borderColor }]}>
-          <TouchableOpacity style={styles.row} onPress={openCurrencyPicker} activeOpacity={0.7}>
+          <TouchableOpacity testID="settings-currency" style={styles.row} onPress={openCurrencyPicker} activeOpacity={0.7}>
             <View style={[styles.rowIcon, { backgroundColor: accentColor + '20' }]}>
               <MaterialIcons name="attach-money" size={20} color={accentColor} />
             </View>
@@ -440,7 +440,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
 
           <View style={[styles.rowDivider, { backgroundColor: borderColor }]} />
 
-          <TouchableOpacity style={styles.row} onPress={() => { if (!isMarioTheme) { setAccentOpen((v) => !v); setFormatOpen(false); setThemeOpen(false); } }} activeOpacity={isMarioTheme ? 1 : 0.7}>
+          <TouchableOpacity testID="settings-accent-color" style={styles.row} onPress={() => { if (!isMarioTheme) { setAccentOpen((v) => !v); setFormatOpen(false); setThemeOpen(false); } }} activeOpacity={isMarioTheme ? 1 : 0.7}>
             <View style={[styles.rowIcon, { backgroundColor: accentColor + '20' }]}>
               <MaterialIcons name="palette" size={20} color={accentColor} />
             </View>
@@ -468,7 +468,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
 
           <View style={[styles.rowDivider, { backgroundColor: borderColor }]} />
 
-          <TouchableOpacity style={styles.row} onPress={() => { setThemeOpen((v) => !v); setAccentOpen(false); setFormatOpen(false); }} activeOpacity={0.7}>
+          <TouchableOpacity testID="settings-theme" style={styles.row} onPress={() => { setThemeOpen((v) => !v); setAccentOpen(false); setFormatOpen(false); }} activeOpacity={0.7}>
             <View style={[styles.rowIcon, { backgroundColor: accentColor + '20' }]}>
               <MaterialIcons name="brightness-medium" size={20} color={accentColor} />
             </View>
@@ -533,7 +533,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
 
           <View style={[styles.rowDivider, { backgroundColor: borderColor }]} />
 
-          <TouchableOpacity style={styles.row} onPress={() => { setFormatOpen((v) => !v); setAccentOpen(false); setThemeOpen(false); }} activeOpacity={0.7}>
+          <TouchableOpacity testID="settings-number-format" style={styles.row} onPress={() => { setFormatOpen((v) => !v); setAccentOpen(false); setThemeOpen(false); }} activeOpacity={0.7}>
             <View style={[styles.rowIcon, { backgroundColor: accentColor + '20' }]}>
               <MaterialIcons name="tag" size={20} color={accentColor} />
             </View>
@@ -561,7 +561,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
 
           <View style={[styles.rowDivider, { backgroundColor: borderColor }]} />
 
-          <TouchableOpacity style={styles.row} onPress={() => { setDateFormatOpen((v) => !v); setFormatOpen(false); setAccentOpen(false); setThemeOpen(false); }} activeOpacity={0.7}>
+          <TouchableOpacity testID="settings-date-format" style={styles.row} onPress={() => { setDateFormatOpen((v) => !v); setFormatOpen(false); setAccentOpen(false); setThemeOpen(false); }} activeOpacity={0.7}>
             <View style={[styles.rowIcon, { backgroundColor: accentColor + '20' }]}>
               <MaterialIcons name="calendar-today" size={20} color={accentColor} />
             </View>
@@ -589,7 +589,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
 
           <View style={[styles.rowDivider, { backgroundColor: borderColor }]} />
 
-          <TouchableOpacity style={styles.row} onPress={handleBiometricToggle} activeOpacity={0.7}>
+          <TouchableOpacity testID="settings-biometric-lock" style={styles.row} onPress={handleBiometricToggle} activeOpacity={0.7} accessibilityRole="switch" accessibilityState={{ checked: biometricLock }}>
             <View style={[styles.rowIcon, { backgroundColor: accentColor + '20' }]}>
               <MaterialIcons name="fingerprint" size={20} color={accentColor} />
             </View>
@@ -603,7 +603,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
 
           <View style={[styles.rowDivider, { backgroundColor: borderColor }]} />
 
-          <TouchableOpacity style={styles.row} onPress={handlePctChangeToggle} activeOpacity={0.7}>
+          <TouchableOpacity testID="settings-show-pnl" style={styles.row} onPress={handlePctChangeToggle} activeOpacity={0.7} accessibilityRole="switch" accessibilityState={{ checked: showPctChange }}>
             <View style={[styles.rowIcon, { backgroundColor: accentColor + '20' }]}>
               <MaterialIcons name="trending-up" size={20} color={accentColor} />
             </View>
@@ -632,7 +632,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
 
         <Text style={[styles.sectionLabel, { color: subColor }]}>Data</Text>
         <View style={[styles.card, { backgroundColor: cardBg, borderColor }]}>
-          <TouchableOpacity style={styles.row} onPress={() => setCatModalOpen(true)} activeOpacity={0.7}>
+          <TouchableOpacity testID="settings-categories" style={styles.row} onPress={() => setCatModalOpen(true)} activeOpacity={0.7}>
             <View style={[styles.rowIcon, { backgroundColor: '#FFC10720' }]}>
               <MaterialIcons name="label" size={20} color="#FFC107" />
             </View>
@@ -640,7 +640,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
             <MaterialIcons name="chevron-right" size={20} color={subColor} />
           </TouchableOpacity>
           <View style={[styles.rowDivider, { backgroundColor: borderColor }]} />
-          <TouchableOpacity style={styles.row} onPress={() => setRecurringOpen(true)} activeOpacity={0.7}>
+          <TouchableOpacity testID="settings-recurring" style={styles.row} onPress={() => setRecurringOpen(true)} activeOpacity={0.7}>
             <View style={[styles.rowIcon, { backgroundColor: '#4CAF5020' }]}>
               <MaterialIcons name="autorenew" size={20} color="#4CAF50" />
             </View>
@@ -648,7 +648,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
             <MaterialIcons name="chevron-right" size={20} color={subColor} />
           </TouchableOpacity>
           <View style={[styles.rowDivider, { backgroundColor: borderColor }]} />
-          <TouchableOpacity style={styles.row} onPress={() => setBudgetsOpen(true)} activeOpacity={0.7}>
+          <TouchableOpacity testID="settings-budgets" style={styles.row} onPress={() => setBudgetsOpen(true)} activeOpacity={0.7}>
             <View style={[styles.rowIcon, { backgroundColor: '#3b82f620' }]}>
               <MaterialIcons name="savings" size={20} color="#3b82f6" />
             </View>
@@ -656,7 +656,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
             <MaterialIcons name="chevron-right" size={20} color={subColor} />
           </TouchableOpacity>
           <View style={[styles.rowDivider, { backgroundColor: borderColor }]} />
-          <TouchableOpacity style={styles.row} onPress={() => setGoalsOpen(true)} activeOpacity={0.7}>
+          <TouchableOpacity testID="settings-goals" style={styles.row} onPress={() => setGoalsOpen(true)} activeOpacity={0.7}>
             <View style={[styles.rowIcon, { backgroundColor: '#f59e0b20' }]}>
               <MaterialIcons name="flag" size={20} color="#f59e0b" />
             </View>
@@ -664,7 +664,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
             <MaterialIcons name="chevron-right" size={20} color={subColor} />
           </TouchableOpacity>
           <View style={[styles.rowDivider, { backgroundColor: borderColor }]} />
-          <TouchableOpacity style={styles.row} onPress={handleExport} activeOpacity={0.7}>
+          <TouchableOpacity testID="settings-export-data" style={styles.row} onPress={handleExport} activeOpacity={0.7}>
             <View style={[styles.rowIcon, { backgroundColor: '#4CAF5020' }]}>
               <MaterialIcons name="file-download" size={20} color="#4CAF50" />
             </View>
@@ -673,7 +673,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
             <MaterialIcons name="chevron-right" size={20} color={subColor} />
           </TouchableOpacity>
           <View style={[styles.rowDivider, { backgroundColor: borderColor }]} />
-          <TouchableOpacity style={styles.row} onPress={() => setStatementOpen(true)} activeOpacity={0.7}>
+          <TouchableOpacity testID="settings-export-statement" style={styles.row} onPress={() => setStatementOpen(true)} activeOpacity={0.7}>
             <View style={[styles.rowIcon, { backgroundColor: '#F4433620' }]}>
               <MaterialIcons name="picture-as-pdf" size={20} color="#F44336" />
             </View>
@@ -682,7 +682,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
             <MaterialIcons name="chevron-right" size={20} color={subColor} />
           </TouchableOpacity>
           <View style={[styles.rowDivider, { backgroundColor: borderColor }]} />
-          <TouchableOpacity style={styles.row} onPress={handleImport} activeOpacity={0.7}>
+          <TouchableOpacity testID="settings-import-data" style={styles.row} onPress={handleImport} activeOpacity={0.7}>
             <View style={[styles.rowIcon, { backgroundColor: '#3b82f620' }]}>
               <MaterialIcons name="file-upload" size={20} color="#3b82f6" />
             </View>
@@ -691,7 +691,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
             <MaterialIcons name="chevron-right" size={20} color={subColor} />
           </TouchableOpacity>
           <View style={[styles.rowDivider, { backgroundColor: borderColor }]} />
-          <TouchableOpacity style={styles.row} onPress={handleMonefyImport} activeOpacity={0.7}>
+          <TouchableOpacity testID="settings-import-monefy" style={styles.row} onPress={handleMonefyImport} activeOpacity={0.7}>
             <View style={[styles.rowIcon, { backgroundColor: '#8b5cf620' }]}>
               <MaterialIcons name="swap-horiz" size={20} color="#8b5cf6" />
             </View>
@@ -703,7 +703,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
 
         <Text style={[styles.sectionLabel, { color: '#F44336' }]}>Danger Zone</Text>
         <View style={[styles.card, { backgroundColor: cardBg, borderColor: '#F4433630' }]}>
-          <TouchableOpacity style={styles.row} onPress={() => setResetModalOpen(true)} activeOpacity={0.7}>
+          <TouchableOpacity testID="settings-reset" style={styles.row} onPress={() => setResetModalOpen(true)} activeOpacity={0.7}>
             <View style={[styles.rowIcon, { backgroundColor: '#F4433620' }]}>
               <MaterialIcons name="restart-alt" size={20} color="#F44336" />
             </View>
@@ -745,7 +745,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
                 <Text style={[styles.modalBtnCancelText, { color: subColor }]}>Cancel</Text>
               </TouchableOpacity>
               <View style={[styles.modalBtnDivider, { backgroundColor: borderColor }]} />
-              <TouchableOpacity style={styles.modalBtnDelete} onPress={handleReset}>
+              <TouchableOpacity testID="reset-confirm" style={styles.modalBtnDelete} onPress={handleReset}>
                 <Text style={styles.modalBtnDeleteText}>Reset</Text>
               </TouchableOpacity>
             </View>
@@ -777,8 +777,11 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
             )}
             <TouchableOpacity
               style={[styles.importSettingsRow, { backgroundColor: inputBg }]}
+              testID="import-restore-preferences"
               onPress={() => setImportRestoreSettings((v) => !v)}
               activeOpacity={0.7}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: importRestoreSettings }}
             >
               <MaterialIcons
                 name={importRestoreSettings ? 'check-box' : 'check-box-outline-blank'}
@@ -797,7 +800,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
                 <Text style={[styles.modalBtnCancelText, { color: subColor }]}>Cancel</Text>
               </TouchableOpacity>
               <View style={[styles.modalBtnDivider, { backgroundColor: borderColor }]} />
-              <TouchableOpacity style={styles.modalBtnDelete} onPress={() => importConfirmData && doImport(importConfirmData)}>
+              <TouchableOpacity testID="import-confirm" style={styles.modalBtnDelete} onPress={() => importConfirmData && doImport(importConfirmData)}>
                 <Text style={styles.modalBtnDeleteText}>Import</Text>
               </TouchableOpacity>
             </View>
@@ -845,11 +848,11 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
       <Modal visible={catModalOpen} animationType="slide" transparent={false} onRequestClose={() => setCatModalOpen(false)}>
         <View style={[styles.fullModal, { backgroundColor: bg }]}>
           <View style={[styles.modalHeader, { backgroundColor: cardBg, borderBottomColor: borderColor, paddingTop: insets.top + 14 }]}>
-            <TouchableOpacity onPress={() => setCatModalOpen(false)} hitSlop={8}>
+            <TouchableOpacity onPress={() => setCatModalOpen(false)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close">
               <MaterialIcons name="close" size={24} color={subColor} />
             </TouchableOpacity>
             <Text style={[styles.modalHeaderTitle, { color: textColor }]}>Categories</Text>
-            <TouchableOpacity onPress={() => { setEditingCat(null); setCatFormOpen(true); }} hitSlop={8}>
+            <TouchableOpacity onPress={() => { setEditingCat(null); setCatFormOpen(true); }} hitSlop={8} accessibilityRole="button" accessibilityLabel="Add category">
               <MaterialIcons name="add" size={26} color={accentColor} />
             </TouchableOpacity>
           </View>

@@ -229,6 +229,7 @@ export default function AccountFormSheet({ isOpen, account, onClose, onDelete, d
               </Text>
               <TextInput
                 style={[styles.textInput, { backgroundColor: inputBg, borderColor: attempted && !name.trim() ? '#F44336' : borderColor, color: textColor }]}
+                testID="account-name"
                 value={name}
                 onChangeText={setName}
                 placeholder="e.g. Cash, Bank Account"
@@ -266,6 +267,7 @@ export default function AccountFormSheet({ isOpen, account, onClose, onDelete, d
                 <Text style={[styles.currencySymbol, { color: subTextColor }]}>{currencySymbol}</Text>
                 <TextInput
                   style={[styles.amountInput, { color: textColor }]}
+                  testID="account-balance"
                   value={initialBalance}
                   onChangeText={setInitialBalance}
                   placeholder="0.00"
@@ -283,6 +285,7 @@ export default function AccountFormSheet({ isOpen, account, onClose, onDelete, d
                     <Text style={[styles.currencySymbol, { color: subTextColor }]}>{currencySymbol}</Text>
                     <TextInput
                       style={[styles.amountInput, { color: textColor }]}
+                      testID="account-market-value"
                       value={currentValue}
                       onChangeText={(v) => { setCurrentValue(v); setCurrentValueTouched(true); }}
                       placeholder="0.00"

@@ -369,7 +369,7 @@ export default function AccountsScreen() {
                 : null;
               return (
                 <>
-                  <Text style={[styles.totalAmount, { color: onAccentColor }]}>
+                  <Text testID={`accounts-total-${code}`} style={[styles.totalAmount, { color: onAccentColor }]}>
                     {formatAmount(amount, code, undefined, numberFormat)}
                   </Text>
                   {pct !== null && (
@@ -410,7 +410,7 @@ export default function AccountsScreen() {
                         />
                       </View>
                     </View>
-                    <Text style={[styles.totalAmount, { color: onAccentColor }]}>
+                    <Text testID={`accounts-total-${code}`} style={[styles.totalAmount, { color: onAccentColor }]}>
                       {formatAmount(amount, code, undefined, numberFormat)}
                     </Text>
                     {pct !== null && (

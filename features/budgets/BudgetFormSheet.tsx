@@ -220,6 +220,7 @@ export default function BudgetFormSheet({ isOpen, onClose, budget = null, onDele
                 <Text style={[styles.currencySymbol, { color: subTextColor }]}>{currencySymbol}</Text>
                 <TextInput
                   style={[styles.amountInput, { color: textColor }]}
+                  testID="budget-amount"
                   value={amount}
                   onChangeText={setAmount}
                   placeholder="0.00"

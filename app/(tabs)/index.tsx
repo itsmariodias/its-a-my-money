@@ -601,7 +601,7 @@ export default function DashboardScreen() {
           <Text style={[styles.balanceLabel, { color: onAccentColor + 'CC' }]}>
             {selectedAccount ? `${selectedAccount.name} Balance` : 'Total Balance'}
           </Text>
-          <Text style={[styles.balanceAmount, { color: onAccentColor }]}>{formatAmount(totalBalance, scopeCurrency, undefined, numberFormat)}</Text>
+          <Text testID="dashboard-balance" style={[styles.balanceAmount, { color: onAccentColor }]}>{formatAmount(totalBalance, scopeCurrency, undefined, numberFormat)}</Text>
           <ReservedSummaryLine reserved={totalReserved} available={totalAvailable} currency={scopeCurrency} color={onAccentColor + 'CC'} />
           <Text style={[styles.balanceSub, { color: onAccentColor + 'A6' }]}>as of {periodNavLabel(periodMode, periodDate)}</Text>
         </View>
@@ -611,13 +611,13 @@ export default function DashboardScreen() {
           <View style={[styles.summaryCard, { backgroundColor: cardBg }]}>
             <MaterialIcons name="arrow-downward" size={20} color="#4CAF50" />
             <Text style={[styles.summaryLabel, { color: subTextColor }]}>Income</Text>
-            <Text style={[styles.summaryAmount, { color: '#4CAF50' }]}>{formatAmount(periodIncome, scopeCurrency, undefined, numberFormat)}</Text>
+            <Text testID="dashboard-income" style={[styles.summaryAmount, { color: '#4CAF50' }]}>{formatAmount(periodIncome, scopeCurrency, undefined, numberFormat)}</Text>
             <Text style={[styles.summaryPeriod, { color: subTextColor }]}>{periodShort}</Text>
           </View>
           <View style={[styles.summaryCard, { backgroundColor: cardBg }]}>
             <MaterialIcons name="arrow-upward" size={20} color="#F44336" />
             <Text style={[styles.summaryLabel, { color: subTextColor }]}>Expenses</Text>
-            <Text style={[styles.summaryAmount, { color: '#F44336' }]}>{formatAmount(periodExpenses, scopeCurrency, undefined, numberFormat)}</Text>
+            <Text testID="dashboard-expenses" style={[styles.summaryAmount, { color: '#F44336' }]}>{formatAmount(periodExpenses, scopeCurrency, undefined, numberFormat)}</Text>
             <Text style={[styles.summaryPeriod, { color: subTextColor }]}>{periodShort}</Text>
           </View>
         </View>
