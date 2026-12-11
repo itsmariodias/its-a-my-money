@@ -34,14 +34,17 @@ adb shell settings put global auto_time_zone 0
 adb shell su 0 cmd alarm set-timezone UTC
 adb shell su 0 cmd alarm set-time "$FIXED_TIME_MS"
 
-# Demo mode keeps the status bar the same in every screenshot.
-adb shell settings put global sysui_demo_allowed 1
-demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
-demo enter
-demo clock -e hhmm 1200
-demo notifications -e visible false
-demo battery -e level 100 -e plugged false
-demo network -e wifi show -e level 4 -e fully true -e mobile hide
+# A slow emulator can show "Pixel Launcher isn't responding" over the app. Hide such dialogs, and close
+# one that is already open. If our own app crashes or hangs, its flow still fails.
+adb shell settings put global hide_error_dialogs 1
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null
+
+# A whole-number screen scale (480 dpi = 3x). At the default 2.625x, edges sometimes round to a
+# different pixel, and Argos reports that as a change.
+adb shell wm density 480
+
+# An empty status bar is the same in every screenshot.
+adb shell cmd statusbar send-disable-flag clock system-icons notification-icons
 
 # Uninstalling first also allows an APK signed with a different key.
 if adb shell pm list packages "$APP_ID" | grep -q "$APP_ID"; then

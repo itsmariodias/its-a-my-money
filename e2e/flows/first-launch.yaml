@@ -13,7 +13,8 @@ tags:
 - assertVisible:
     id: dashboard-expenses
     text: \$0\.00
-- assertVisible: No transactions for this period
+- scrollUntilVisible:
+    element: No transactions for this period
 - tapOn:
     id: tab-transactions
 - assertVisible: No transactions found for this period

@@ -18,11 +18,11 @@ tags:
     text: Checking
     childOf:
       id: transfer-from
-- scrollUntilVisible:
-    element:
-      text: Savings
-      childOf:
-        id: transfer-to
+# The accounts are in a horizontal row, and Savings is the last one.
+- swipe:
+    from:
+      id: transfer-to
+    direction: LEFT
 - tapOn:
     text: Savings
     childOf:
