@@ -19,6 +19,11 @@ inputs:
     description: "'use' to boot from the cached snapshot and run the script, 'create' to cache one."
     default: use
 
+outputs:
+  cache-key:
+    description: Cache key of the snapshot for the current device.
+    value: ${{ steps.avd.outputs.cache-primary-key }}
+
 runs:
   using: composite
   steps:
