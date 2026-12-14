@@ -20,8 +20,12 @@ export function buildAccountCurrencyMap(
   return map;
 }
 
-/** Account an entry sheet pre-selects: the first in the given currency, else the first; null when there are none. */
-export function defaultAccountId(accounts: Account[], currency: string): number | null {
+/**
+ * Account an entry sheet pre-selects: `filterId` (the header's account filter) when that account
+ * still exists, else the first in the given currency, else the first; null when there are none.
+ */
+export function defaultAccountId(accounts: Account[], currency: string, filterId: number | null = null): number | null {
+  if (filterId != null && accounts.some((a) => a.id === filterId)) return filterId;
   const inCurrency = accounts.find((a) => a.currency === currency);
   if (inCurrency) return inCurrency.id;
   return accounts[0]?.id ?? null;

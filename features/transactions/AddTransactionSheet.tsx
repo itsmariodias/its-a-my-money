@@ -147,8 +147,7 @@ export default function AddTransactionSheet({ isOpen, onClose, transaction = nul
       setNote('');
       setDate(todayString());
       setSelectedCategory(null);
-      const filteredAccountId = useUIStore.getState().selectedAccountId;
-      setSelectedAccountId(filteredAccountId ?? defaultAccountId(accounts, globalCurrency));
+      setSelectedAccountId(defaultAccountId(accounts, globalCurrency, useUIStore.getState().selectedAccountId));
       setSplitInputs({});
       setPriorAllocations([]);
     }
