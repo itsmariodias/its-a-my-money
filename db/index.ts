@@ -1,6 +1,7 @@
 import type { Account, Budget, BudgetWithDetails, Category, Goal, GoalAllocation, GoalFields, GoalSplit, GoalWithDetails, RecurringTransaction, RecurringTransactionWithDetails, Transaction, TransactionWithDetails, Transfer, TransferWithDetails } from '@/types';
 import { convertLegacyGoal, isLegacyGoal, type LegacyGoal } from '@/features/goals/legacyGoals';
 import { dueDatesUntil } from '@/features/recurring/recurringUtils';
+import { PREFERENCE_KEYS } from '@/features/settings/useSettingsStore';
 import { useSQLiteContext } from 'expo-sqlite';
 
 // --- Accounts ---
@@ -255,8 +256,7 @@ export function useResetDb() {
           ('Salary', 'income', '#4CAF50', 'work', 1),
           ('Savings', 'income', '#009688', 'savings', 1),
           ('Other Income', 'income', '#9E9E9E', 'attach-money', 1);
-        INSERT OR REPLACE INTO settings (key, value) VALUES ('currency', 'USD');
-        DELETE FROM settings WHERE key IN ('accent_color', 'number_format');
+        DELETE FROM settings WHERE key IN (${PREFERENCE_KEYS.map((k) => `'${k}'`).join(', ')});
       `);
     },
   };
@@ -399,14 +399,7 @@ export function useImportDb() {
           }
         }
 
-        // 9. Settings
-        if (data.settings) {
-          for (const [key, value] of Object.entries(data.settings)) {
-            if (value != null) {
-              await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', key, value);
-            }
-          }
-        }
+        // Preferences are not written here: doImport restores them only when the user asks to.
       });
     },
   };
