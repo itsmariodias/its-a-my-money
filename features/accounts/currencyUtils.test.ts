@@ -93,6 +93,20 @@ describe('buildAccountCurrencyMap', () => {
 });
 
 describe('defaultAccountId', () => {
+  it('picks the account filtered in the header when it exists', () => {
+    // Given the header is filtered to account 3, which is not in the global currency
+    const accounts = [makeAccount(1, 'AUD'), makeAccount(3, 'INR')];
+    // Then that account is pre-selected
+    expect(defaultAccountId(accounts, 'AUD', 3)).toBe(3);
+  });
+
+  it('ignores a filter pointing at a deleted account', () => {
+    // Given the header was filtered to account 7, which has since been deleted
+    const accounts = [makeAccount(1, 'INR'), makeAccount(2, 'AUD')];
+    // Then the usual default is used instead of the missing account (#58)
+    expect(defaultAccountId(accounts, 'AUD', 7)).toBe(2);
+  });
+
   it('picks the first account in the global currency even when it is not first', () => {
     // Given a rupee account sorted ahead of two AUD accounts
     const accounts = [makeAccount(1, 'INR'), makeAccount(2, 'AUD'), makeAccount(3, 'AUD')];

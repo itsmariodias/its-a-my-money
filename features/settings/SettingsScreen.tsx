@@ -366,6 +366,8 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
     setOperationMessage('Importing…');
     try {
       await importDb.importAll(data);
+      // The import gives accounts new ids, which may match the filter's by chance.
+      useUIStore.getState().setSelectedAccountId(null);
       const [accs, txns, trfs, bdgs, gls] = await Promise.all([
         accountsDb.getAll(),
         transactionsDb.getAll(),
@@ -401,6 +403,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
     setOperationMessage('Resetting…');
     try {
       await resetDb.resetAll();
+      useUIStore.getState().setSelectedAccountId(null);
       const [accs, txns, trfs] = await Promise.all([accountsDb.getAll(), transactionsDb.getAll(), transfersDb.getAll()]);
       setAccounts(accs);
       setTransactions(txns);
