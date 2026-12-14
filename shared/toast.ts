@@ -1,3 +1,4 @@
+import { AccessibilityInfo } from 'react-native';
 // eslint-disable-next-line no-restricted-imports -- this is where the library is wired up
 import Toast from 'react-native-toast-message';
 
@@ -8,7 +9,10 @@ const VISIBLE_MS = 2000;
  * confirmation goes through here, so they all look alike; ToastHost draws it.
  */
 export function showToast(text: string) {
-  Toast.show({ type: 'confirmation', text1: text, position: 'top', visibilityTime: VISIBLE_MS });
+  // Android's Accessibility > "Time to take action" asks for longer; iOS returns VISIBLE_MS.
+  AccessibilityInfo.getRecommendedTimeoutMillis(VISIBLE_MS).then((visibilityTime) => {
+    Toast.show({ type: 'confirmation', text1: text, position: 'top', visibilityTime });
+  });
 }
 
 // A sheet slides out for 220 ms and fades its backdrop for 150 ms, then hides its Modal.

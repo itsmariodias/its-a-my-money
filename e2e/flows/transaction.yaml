@@ -86,9 +86,9 @@ tags:
 - tapOn: Delete Transaction
 - assertVisible: Delete Transaction\?
 - tapOn: Delete
+- assertVisible: Transaction deleted
 - assertNotVisible: Food, -\$4\.50, 17/06/2026
 # The tabs take taps while the message is showing (#66).
-- assertVisible: Transaction deleted
 
 - tapOn:
     id: tab-dashboard

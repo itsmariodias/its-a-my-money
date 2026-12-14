@@ -40,6 +40,10 @@ adb shell su 0 cmd alarm set-time "$FIXED_TIME_MS"
 adb shell settings put global hide_error_dialogs 1
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null
 
+# The confirmation message stays for Android's "Time to take action" setting, at least 2 s. After a
+# tap Maestro waits for the screen to settle, which on a slow emulator can outlast 2 s, so give it 6.
+adb shell settings put secure accessibility_interactive_ui_timeout_ms 6000
+
 # A whole-number screen scale (480 dpi = 3x). At the default 2.625x, edges sometimes round to a
 # different pixel, and Argos reports that as a change.
 adb shell wm density 480
