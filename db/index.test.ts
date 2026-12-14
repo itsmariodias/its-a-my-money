@@ -1,5 +1,6 @@
-import { useAccountsDb, useBudgetsDb, useCategoriesDb, useGoalsDb, useImportDb, useRecurringDb, useSettingsDb, useTransactionsDb, useTransfersDb, type ExportData } from '@/db';
+import { useAccountsDb, useBudgetsDb, useCategoriesDb, useGoalsDb, useImportDb, useRecurringDb, useResetDb, useSettingsDb, useTransactionsDb, useTransfersDb, type ExportData } from '@/db';
 import { getMockDb } from '../__mocks__/expo-sqlite';
+import { PREFERENCE_KEYS } from '@/features/settings/useSettingsStore';
 
 const mockDb = getMockDb();
 
@@ -456,5 +457,45 @@ describe('useImportDb — goals', () => {
     await db.importAll(backup);
     // Then it is skipped rather than attached to some other goal
     expect(insertsInto('goal_allocations')).toHaveLength(2);
+  });
+});
+
+describe('useImportDb — preferences', () => {
+  const db = useImportDb();
+
+  it('leaves every setting alone, so an unticked "Restore preferences" survives a restart', async () => {
+    // Given a backup carrying preferences and a device-specific key that should never travel
+    const backup = {
+      version: 1, accounts: [], categories: [], transactions: [], transfers: [],
+      settings: { currency: 'EUR', date_format: 'MM/DD/YYYY', theme_id: 'oled', google_email: 'someone@example.com' },
+    } as ExportData;
+    // When it is imported
+    await db.importAll(backup);
+    // Then nothing is written to the settings table; restoring them is up to the caller
+    const settingsWrites = mockDb.runAsync.mock.calls.filter(([sql]: [string]) => sql.includes('settings'));
+    expect(settingsWrites).toEqual([]);
+  });
+});
+
+describe('useResetDb', () => {
+  const db = useResetDb();
+
+  it('removes every preference row, so the defaults still apply after a restart', async () => {
+    // When the app is reset
+    await db.resetAll();
+    // Then each preference key is deleted from the settings table
+    const sql: string = mockDb.execAsync.mock.calls[0][0];
+    const deleted = sql.match(/DELETE FROM settings WHERE key IN \(([^)]*)\)/)?.[1];
+    expect(deleted?.split(', ').map((k) => k.replace(/'/g, ''))).toEqual([...PREFERENCE_KEYS]);
+  });
+
+  it('keeps the device-specific settings such as the Google Drive link', async () => {
+    // When the app is reset
+    await db.resetAll();
+    // Then no backup or device key is touched
+    const sql: string = mockDb.execAsync.mock.calls[0][0];
+    for (const key of ['google_drive_enabled', 'google_email', 'last_backup_at', 'export_directory_uri']) {
+      expect(sql).not.toContain(key);
+    }
   });
 });
