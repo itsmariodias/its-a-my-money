@@ -147,7 +147,7 @@ shared/store/useUIStore.test.ts
 - **Each flow is a user journey** (`e2e/flows/`) that sets up its own data and asserts the correct behaviour, even where a known bug makes it fail. Don't write flows for single bugs. Steps used by several flows go in `e2e/subflows/`.
 - **`e2e/data/baseline.json`** is the made-up backup the flows import. Work out expected totals from the file, not from the app's screen.
 - **Finding elements**: use visible text where it is unique, and a kebab-case `testID` (`transaction-amount`, `settings-import-data`) for inputs, amounts and repeated text. `AccountCardPicker` and `DatePickerField` require one. Keep existing IDs when moving or restyling a component.
-- **`e2e/flows/screens.yaml` is the one flow that isn't a journey**: it captures 20 screens for the visual comparison in Argos. Add a new screen there through `subflows/capture.yaml`, and open sheets on existing items so no cursor blinks. Skip it locally with `--exclude-tags=screenshots`. The repo and its screenshots are public, so never run it with a real backup.
+- **`e2e/flows/screens.yaml` is the one flow that isn't a journey**: it captures 22 screens for the visual comparison in Argos. Add a new screen there through `subflows/capture.yaml`, and open sheets on existing items so no cursor blinks. The confirmation message (`toast`, `dark-toast`) goes through `subflows/capture-toast.yaml` instead, which shoots a fixed moment after it appears: it is gone before `capture.yaml` would finish waiting. Skip it locally with `--exclude-tags=screenshots`. The repo and its screenshots are public, so never run it with a real backup.
 
 ## Architecture
 
