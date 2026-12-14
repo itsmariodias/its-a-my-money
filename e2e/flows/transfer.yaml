@@ -3,7 +3,7 @@ name: transfer
 tags:
   - smoke
 ---
-- runFlow: ../subflows/start-fresh.yaml
+- runFlow: ../subflows/open-new-install.yaml
 - runFlow: ../subflows/import-baseline.yaml
 
 - tapOn:

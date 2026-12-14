@@ -101,6 +101,7 @@ constants/currencies.test.ts          # formatAmount, getCurrencySymbol
 constants/dateFormats.test.ts         # formatDate, isValidDateFormat
 constants/theme.test.ts               # getColors, ACCENT_COLORS
 db/index.test.ts                      # DB hook SQL verification
+db/migrations.test.ts                 # Every session ends with foreign keys off
 e2e/data/baseline.test.ts             # The E2E backup file passes isValidExport
 features/accounts/balanceUtils.test.ts
 features/accounts/currencyUtils.test.ts
@@ -350,6 +351,7 @@ Core entities:
 - `transfers.from_account_id` and `to_account_id` are nullable with `ON DELETE SET NULL` (migration 010) so deleting an account preserves transfer history; the deleted side renders as "Unknown"
 
 `SQLiteProvider` wraps the app in `app/_layout.tsx` and calls `runMigrations` on init (via `useSuspense`).
+**Foreign keys are off in every session.** `runMigrations` ends with `PRAGMA foreign_keys = OFF` on every launch, because migrations 009, 010, 014 and 016 end with `PRAGMA foreign_keys=on`, which would otherwise last for the session that ran them (#63). The app depends on it being off: cascades are explicit DELETEs, and rows may keep the id of a deleted account or recurring item. A new migration that rebuilds a table may toggle it, but must not rely on it staying on.
 All DB access goes through the hook-based helpers in `db/index.ts` — never raw SQL in components.
 New migrations go in `db/migrations/` as `NNN_description.ts` exporting an `up(db)` function, then registered in `db/migrations.ts`.
 

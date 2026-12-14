@@ -60,4 +60,10 @@ export async function runMigrations(db: SQLiteDatabase): Promise<void> {
       migration.version
     );
   }
+
+  // Foreign keys are off in every session: deletes cascade by hand (see db/index.ts), and rows may keep
+  // the id of a deleted account or recurring item. Migrations 009, 010, 014 and 016 end with
+  // `PRAGMA foreign_keys=on`, which lasts for the rest of the connection, so the session that ran
+  // them would otherwise enforce keys that no later session does (#63).
+  await db.execAsync('PRAGMA foreign_keys = OFF');
 }
