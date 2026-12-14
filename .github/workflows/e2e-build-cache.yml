@@ -2,7 +2,8 @@ name: E2E build cache
 
 # Caches are per branch, and a branch can read main's. Building here whenever main's native
 # fingerprint changes means an E2E run on any branch finds a cached native build, and only repacks
-# the JS (see .github/actions/release-apk). Takes a minute when nothing native changed.
+# the JS (see .github/actions/release-apk). Takes a minute when nothing native changed. The same goes
+# for the emulator snapshot every flow job boots from (see .github/actions/emulator).
 on:
   push:
     branches: [main]
@@ -51,3 +52,17 @@ jobs:
           google-ios-client-id: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
           google-ios-url-scheme: ${{ secrets.GOOGLE_IOS_URL_SCHEME }}
           repack: 'false'
+
+  emulator-snapshot:
+    name: Cache the emulator snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Create the snapshot if there is none
+        uses: ./.github/actions/emulator
+        with:
+          snapshot: create
