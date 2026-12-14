@@ -8,10 +8,19 @@ appId: com.itsmariodias.itsamymoney
 - tapOn:
     id: settings-import-data
 - tapOn: Show roots
+- waitForAnimationToEnd
 # The picker reopens where it was last used, so "Downloads" can also be a breadcrumb behind the drawer.
 - tapOn:
     id: android:id/title
     text: Downloads
+# A tap while the drawer is still sliding in can miss and leave it open.
+- runFlow:
+    when:
+      visible: Open from
+    commands:
+      - tapOn:
+          id: android:id/title
+          text: Downloads
 - tapOn: e2e
 - tapOn: ${FILE}
 - assertVisible: Import Backup\?
