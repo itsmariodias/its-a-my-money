@@ -19,7 +19,7 @@ import { Text } from '@/shared/components/Themed';
 import AccountCardPicker from '@/shared/components/AccountCardPicker';
 import { useTransfersDb } from '@/db';
 import { useAccountsStore } from '@/features/accounts/useAccountsStore';
-import { getAccountCurrency } from '@/features/accounts/currencyUtils';
+import { defaultAccountId, defaultToAccountId, getAccountCurrency } from '@/features/accounts/currencyUtils';
 import { useTransfersStore } from '@/features/transfers/useTransfersStore';
 import { notifyThresholdsCrossed, takeSaveSnapshot } from '@/features/transactions/postSaveAlerts';
 import { useSettingsStore } from '@/features/settings/useSettingsStore';
@@ -83,9 +83,9 @@ export default function TransferSheet({ isOpen, onClose, transfer = null, onDele
       setAmount('');
       setToAmount('');
       const filteredAccountId = useUIStore.getState().selectedAccountId;
-      const defaultFromId = filteredAccountId ?? accounts[0]?.id ?? null;
+      const defaultFromId = filteredAccountId ?? defaultAccountId(accounts, globalCurrency);
       setFromAccountId(defaultFromId);
-      setToAccountId(accounts.find((a) => a.id !== defaultFromId)?.id ?? null);
+      setToAccountId(defaultToAccountId(accounts, defaultFromId));
       setNote('');
       setDate(todayString());
     }

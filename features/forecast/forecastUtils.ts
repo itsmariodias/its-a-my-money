@@ -199,6 +199,21 @@ export function cashflowSummary(
   };
 }
 
+/** Spending more than double the income; below this the rate stops meaning anything. */
+const SAVINGS_RATE_FLOOR = -100;
+
+/**
+ * How the trend card shows a savings rate from `cashflowSummary`: rounded, "—" when there is no
+ * income, and capped at "< -100%" below SAVINGS_RATE_FLOOR. The cap is there because a credit
+ * card (paid off by transfers, which are not income) can have cents of income against large
+ * spending, and the raw rate then reads in the millions of percent.
+ */
+export function savingsRateDisplay(rate: number | null): { label: string; isCapped: boolean } {
+  if (rate === null) return { label: '—', isCapped: false };
+  if (rate < SAVINGS_RATE_FLOOR) return { label: `< ${SAVINGS_RATE_FLOOR}%`, isCapped: true };
+  return { label: `${Math.round(rate)}%`, isCapped: false };
+}
+
 export interface ChartAxis {
   min: number;
   max: number;

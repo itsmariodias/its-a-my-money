@@ -3,6 +3,7 @@ import type { RecurringTemplate } from '@/features/recurring/recurringUtils';
 import {
   balanceForecast,
   cashflowSummary,
+  savingsRateDisplay,
   dailyTrend,
   monthLabel,
   monthlyCashflow,
@@ -319,5 +320,38 @@ describe('trendEndMonth', () => {
 
   it('ends on December in year mode', () => {
     expect(trendEndMonth('year', new Date(2026, 2, 15))).toBe('2026-12');
+  });
+});
+
+describe('savingsRateDisplay', () => {
+  it('rounds an ordinary rate', () => {
+    // Given rates of 29.6% saved and 40.2% overspent
+    // When preparing them for display
+    // Then they are rounded and not capped
+    expect(savingsRateDisplay(29.6)).toEqual({ label: '30%', isCapped: false });
+    expect(savingsRateDisplay(-40.2)).toEqual({ label: '-40%', isCapped: false });
+  });
+
+  it('shows exactly -100% as is', () => {
+    // Given spending of exactly twice the income
+    // When preparing the rate for display
+    // Then it is still shown as a number
+    expect(savingsRateDisplay(-100)).toEqual({ label: '-100%', isCapped: false });
+  });
+
+  it('caps a runaway rate on an account with almost no income', () => {
+    // Given a credit card: $0.01 of cashback against $5,725 of spending
+    const rate = ((0.01 - 5725) / 0.01) * 100;
+
+    // When preparing the rate for display
+    // Then it reads as capped instead of -57,249,900%
+    expect(savingsRateDisplay(rate)).toEqual({ label: '< -100%', isCapped: true });
+  });
+
+  it('shows a dash when there is no income', () => {
+    // Given no income, so no rate
+    // When preparing it for display
+    // Then a dash is shown
+    expect(savingsRateDisplay(null)).toEqual({ label: '—', isCapped: false });
   });
 });
