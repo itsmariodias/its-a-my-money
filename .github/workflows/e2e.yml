@@ -35,38 +35,13 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Restore Gradle cache
-        id: gradle-cache
-        uses: actions/cache/restore@v6
+      - name: Release APK
+        id: apk
+        uses: ./.github/actions/release-apk
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-e2e-gradle-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: ${{ runner.os }}-e2e-gradle-
-
-      - name: Generate native Android project
-        env:
-          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
-          GOOGLE_IOS_CLIENT_ID: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
-          GOOGLE_IOS_URL_SCHEME: ${{ secrets.GOOGLE_IOS_URL_SCHEME }}
-        run: npx expo prebuild --platform android --clean
-
-      # Signed with the debug key from the generated project, which is enough for the emulator.
-      - name: Build release APK
-        id: build
-        working-directory: android
-        run: ./gradlew assembleRelease -PreactNativeArchitectures=x86_64
-
-      # Saved here because actions/cache only saves when the whole job passes, and a failing flow fails it.
-      - name: Save Gradle cache
-        if: steps.gradle-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
+          google-web-client-id: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          google-ios-client-id: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+          google-ios-url-scheme: ${{ secrets.GOOGLE_IOS_URL_SCHEME }}
 
       - name: Install Maestro
         env:
@@ -90,12 +65,12 @@ jobs:
           arch: x86_64
           profile: pixel_7
           disable-animations: false
-          script: e2e/run.sh android/app/build/outputs/apk/release/app-release.apk --exclude-tags=screenshots --format=JUNIT --output=e2e-results/report.xml --test-output-dir=e2e-results/journeys
+          script: e2e/run.sh ${{ steps.apk.outputs.apk }} --exclude-tags=screenshots --format=JUNIT --output=e2e-results/report.xml --test-output-dir=e2e-results/journeys
 
       # Runs even when a journey failed, so appearance is always compared.
       - name: Capture screens
         id: capture
-        if: "!cancelled() && steps.build.outcome == 'success'"
+        if: "!cancelled() && steps.apk.outcome == 'success'"
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -103,7 +78,7 @@ jobs:
           arch: x86_64
           profile: pixel_7
           disable-animations: false
-          script: e2e/run.sh android/app/build/outputs/apk/release/app-release.apk --include-tags=screenshots --test-output-dir=e2e-results/screens
+          script: e2e/run.sh ${{ steps.apk.outputs.apk }} --include-tags=screenshots --test-output-dir=e2e-results/screens
 
       # Only a complete set: Argos would report the missing screens as removed.
       - name: Upload screens to Argos

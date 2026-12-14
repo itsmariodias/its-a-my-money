@@ -16,7 +16,7 @@ import InfoModal from '@/shared/components/InfoModal';
 import { Text } from '@/shared/components/Themed';
 import { useBudgetsDb } from '@/db';
 import { categoriesOfType, useCategoriesStore } from '@/features/transactions/useCategoriesStore';
-import { useBudgetsStore } from './useBudgetsStore';
+import { existingBudget, useBudgetsStore } from './useBudgetsStore';
 import { useSettingsStore } from '@/features/settings/useSettingsStore';
 import { getCurrencyByCode, getCurrencySymbol } from '@/constants/currencies';
 import CurrencyPicker from '@/shared/components/CurrencyPicker';
@@ -58,7 +58,6 @@ export default function BudgetFormSheet({ isOpen, onClose, budget = null, onDele
   const [currency, setCurrency] = useState<string>(globalCurrency);
   const [currencyPickerOpen, setCurrencyPickerOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
-  const [editingId, setEditingId] = useState<number | null>(null);
   const [attempted, setAttempted] = useState(false);
   const [errorModal, setErrorModal] = useState<string | null>(null);
 
@@ -71,30 +70,32 @@ export default function BudgetFormSheet({ isOpen, onClose, budget = null, onDele
       setAmount(String(budget.amount));
       setPeriod(budget.period);
       setCurrency(budget.currency || globalCurrency);
-      setEditingId(budget.id);
     } else {
       setAmount('');
       setPeriod('monthly');
       setCurrency(globalCurrency);
-      setEditingId(null);
     }
     setAttempted(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, budget]);
 
-  // If the user picks a category that already has a budget while creating,
-  // auto-switch the form into edit mode for the existing budget.
-  // Picking a category that already has a budget in this currency switches into edit
-  // mode for it. Same category in a different currency is a distinct budget.
-  const handleSelectCategory = (cat: Category) => {
+  // Adding a budget for a category that already has one in this currency edits that one instead.
+  // Worked out from the form rather than stored, so picking another category or currency
+  // afterwards goes back to adding a new budget (#59).
+  const editingId = budget?.id ?? existingBudget(allBudgets, selectedCategory?.id, currency)?.id ?? null;
+
+  // Fill the form from the budget a new pick lands on, and clear it again when the pick leaves one.
+  const pickCategoryAndCurrency = (cat: Category | null, code: string) => {
     setSelectedCategory(cat);
-    if (editingId == null) {
-      const existing = allBudgets.find((b) => b.category_id === cat.id && b.currency === currency);
-      if (existing) {
-        setEditingId(existing.id);
-        setAmount(String(existing.amount));
-        setPeriod(existing.period);
-      }
+    setCurrency(code);
+    if (budget) return;
+    const match = existingBudget(allBudgets, cat?.id, code);
+    if (match) {
+      setAmount(String(match.amount));
+      setPeriod(match.period);
+    } else if (editingId != null) {
+      setAmount('');
+      setPeriod('monthly');
     }
   };
 
@@ -284,7 +285,7 @@ export default function BudgetFormSheet({ isOpen, onClose, budget = null, onDele
                       <TouchableOpacity
                         key={cat.id}
                         style={localStyles.categoryItem}
-                        onPress={() => handleSelectCategory(cat)}
+                        onPress={() => pickCategoryAndCurrency(cat, currency)}
                         accessibilityRole="radio"
                         accessibilityState={{ selected: isSelected }}
                       >
@@ -319,7 +320,7 @@ export default function BudgetFormSheet({ isOpen, onClose, budget = null, onDele
       <CurrencyPicker
         visible={currencyPickerOpen}
         selectedCode={currency}
-        onSelect={(code) => { setCurrency(code); setCurrencyPickerOpen(false); }}
+        onSelect={(code) => { pickCategoryAndCurrency(selectedCategory, code); setCurrencyPickerOpen(false); }}
         onClose={() => setCurrencyPickerOpen(false)}
       />
 

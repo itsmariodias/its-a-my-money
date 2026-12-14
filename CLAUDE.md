@@ -101,6 +101,7 @@ constants/currencies.test.ts          # formatAmount, getCurrencySymbol
 constants/dateFormats.test.ts         # formatDate, isValidDateFormat
 constants/theme.test.ts               # getColors, ACCENT_COLORS
 db/index.test.ts                      # DB hook SQL verification
+db/migrations.test.ts                 # Every session ends with foreign keys off
 e2e/data/baseline.test.ts             # The E2E backup file passes isValidExport
 features/accounts/balanceUtils.test.ts
 features/accounts/currencyUtils.test.ts
@@ -335,6 +336,9 @@ eas.json                              # EAS Build profiles (development + produc
     ci.yml                            # Lint + type-check on push/PR
     build-android.yml                 # Signed APK build on tag push (v*)
     e2e.yml                           # Maestro flows on an emulator, started by hand
+    e2e-build-cache.yml               # On push to main: caches the native E2E build when its fingerprint changed
+  actions/
+    release-apk/action.yml            # E2E APK: cached native build + repacked JS, or a full build on a miss
 ```
 
 ### Data Layer
@@ -345,13 +349,14 @@ Core entities:
 - `categories` — income and expense categories with icons/colors
 - `transactions` — individual income/expense entries linked to an account and category
 - `transfers` — money movements between accounts (full CRUD via `TransferSheet`)
-- `recurring_transactions` — repeating transaction templates; auto-generate real transactions on app open via `useRecurringCheck`. Every step passes the item's `start_date` to `advanceDate` as the anchor, so an item set for the 31st clamps to the 30th in a short month and goes back to the 31st after it. Stepping from the previous due date alone made the clamped day stick (31st → 28th for good after February)
+- `recurring_transactions` — repeating transaction templates; auto-generate real transactions on app open via `useRecurringCheck`. Every step passes the item's `start_date` to `advanceDate` as the anchor, so an item set for the 31st clamps to the 30th in a short month and goes back to the 31st after it. Stepping from the previous due date alone made the clamped day stick (31st → 28th for good after February). Catch-up — on app open and when a new item has a past start date — goes through `recurringDb.catchUp()` alone, which takes its dates from `dueDatesUntil()` in `recurringUtils.ts`: one entry per missed date up to today and never past `end_date`, then the item switches off once its next date is past the end
 - `budgets` — per-category spending limits with weekly/monthly/yearly periods (full CRUD via `BudgetFormSheet`)
 - `goals` — savings buckets inside one account, with a name, icon, colour, target and optional deadline (migrations 015/016, full CRUD via `GoalFormSheet`)
 - `goal_allocations` — signed movements of money into (+) and out of (−) a goal; optionally linked to the transaction that made them (migration 016)
 - `transfers.from_account_id` and `to_account_id` are nullable with `ON DELETE SET NULL` (migration 010) so deleting an account preserves transfer history; the deleted side renders as "Unknown"
 
 `SQLiteProvider` wraps the app in `app/_layout.tsx` and calls `runMigrations` on init (via `useSuspense`).
+**Foreign keys are off in every session.** `runMigrations` ends with `PRAGMA foreign_keys = OFF` on every launch, because migrations 009, 010, 014 and 016 end with `PRAGMA foreign_keys=on`, which would otherwise last for the session that ran them (#63). The app depends on it being off: cascades are explicit DELETEs, and rows may keep the id of a deleted account or recurring item. A new migration that rebuilds a table may toggle it, but must not rely on it staying on.
 All DB access goes through the hook-based helpers in `db/index.ts` — never raw SQL in components.
 New migrations go in `db/migrations/` as `NNN_description.ts` exporting an `up(db)` function, then registered in `db/migrations.ts`.
 
@@ -436,7 +441,7 @@ The app supports holding accounts in different currencies. It **never** invents 
 - **Dashboard** — when an account is selected, aggregates follow that account's currency. When nothing is selected, `scopedAccounts`/`scopedTransactions`/`scopedTransfers` filter to accounts of the **primary** (global) currency only. A small currency-code tag in the top-right of the balance card surfaces this scope when multiple currencies exist.
 - **Where to read currency in row components** — rows carry their own currency: the joins in `db/index.ts` put `account_currency` on `TransactionWithDetails` and `from_account_currency` / `to_account_currency` on `TransferWithDetails`. Read `tx.account_currency || fallbackCurrency` directly; for transfers use `getTransferSide(transfer, viewedAccountId, fallbackCurrency)` in `features/transfers/transferSide.ts` (outgoing → `amount` in the from-account's currency; incoming → `to_amount ?? amount` in the to-account's currency). The single `fallbackCurrency` prop covers rows whose account was deleted — pass the viewed account's currency via `getAccountCurrency`, not the global setting. Do **not** thread an `accountCurrencyById` map through row props.
 - **Where to resolve an account's currency** — `features/accounts/currencyUtils.ts`: `getAccountCurrency(accounts, id, fallback)` for one account (used by every entry sheet to lock the amount field's symbol to the selected account) and `buildAccountCurrencyMap(accounts, fallback)` where a lookup map is genuinely needed — the budget helpers, which take plain `Transaction` rows with no join.
-- **Which account a new entry pre-selects** — the header's account filter if set, else `defaultAccountId(accounts, globalCurrency)` (the first account in the global currency, falling back to the first account). Transfer and recurring sheets pick the to account with `defaultToAccountId(accounts, fromAccountId)` (another account in the same currency first). Both live in `currencyUtils.ts`; never fall back to `accounts[0]` directly, since accounts sort by name.
+- **Which account a new entry pre-selects** — `defaultAccountId(accounts, globalCurrency, selectedAccountId)`: the header's account filter if that account still exists, else the first account in the global currency, else the first account. Transfer and recurring sheets pick the to account with `defaultToAccountId(accounts, fromAccountId)` (another account in the same currency first). Both live in `currencyUtils.ts`; never fall back to `accounts[0]` directly, since accounts sort by name.
 
 ### Budgets
 Per-category spending limits with weekly, monthly, or yearly periods. Managed from Settings; tracked on the Dashboard.
@@ -519,9 +524,9 @@ Both manual JSON export/import and Google Drive backup share one code path. When
 **When you add a new user-preference settings key** (e.g., `date_format`):
 1. **`features/settings/exportData.ts`** — read the key alongside the others, add to `ExportJson.settings`
 2. **`db/index.ts`** — extend the `ExportData.settings` shape with the optional field
-3. **`features/settings/SettingsScreen.tsx` `doImport`** — restore via `settingsDb.set(...)` + Zustand setter; also reset to default in `handleReset`
+3. **`features/settings/SettingsScreen.tsx` `doImport`** — restore via `settingsDb.set(...)` + Zustand setter. This is the only place an import writes preferences, and only when "Restore preferences" is ticked: `importAll` never touches the `settings` table
 4. **`app/_layout.tsx`** — load the key on boot
-5. **`features/settings/useSettingsStore.ts`** — add field + setter
+5. **`features/settings/useSettingsStore.ts`** — add field + setter, its default in `DEFAULT_PREFERENCES`, and its key in `PREFERENCE_KEYS` (Reset All Data deletes those rows; a missing row reads as the default)
 6. **Tests** — update `exportData.test.ts` for the new key
 
 **When you add a value to a union type** (a recurring frequency, a budget period): add it to the runtime array in `types/index.ts` — `RECURRING_FREQUENCIES`, `BUDGET_PERIODS` — never to a hand-written union. The types derive from those arrays and `features/settings/validation.ts` checks against the same arrays, so the two cannot drift. This is not theoretical: `'quarterly'` was added to the schema, the type, the form and the list screen but not to the validator, and every backup containing a quarterly recurring entry was rejected as corrupt — manual import and Google Drive restore alike.
@@ -566,7 +571,7 @@ Do not duplicate any style already in `sheetStyles` — add it there instead. `c
 ### Header
 The shared header lives in `app/(tabs)/_layout.tsx` (not in individual screens). It contains:
 - Screen title (left)
-- **Account filter dropdown** — filters Dashboard and Transactions by account. Hidden on Accounts tab. State lives in `useUIStore` (`selectedAccountId`). Dropdown positioned at `insets.top + HEADER_HEIGHT` to avoid safe area overlap.
+- **Account filter dropdown** — filters Dashboard and Transactions by account. Hidden on Accounts tab. State lives in `useUIStore` (`selectedAccountId`). Cleared by an effect in the same file when its account leaves the accounts store, and explicitly by reset and import (which can reuse account ids). Dropdown positioned at `insets.top + HEADER_HEIGHT` to avoid safe area overlap.
 - Settings gear (right) — opens the settings overlay
 
 ### Gestures
@@ -590,7 +595,9 @@ All filter state is local to `TransactionsScreen` — nothing in UIStore.
 Runs on every push to `main` and on all PRs. Runs `pnpm lint` and `pnpm typecheck`.
 
 ### E2E (`e2e.yml`)
-Started by hand from the Actions tab, on any branch; run it before tagging a release. Builds an x86_64 release APK and runs `e2e/run.sh` on an API 34 emulator twice: the journeys, then the `screens` flow, whose images go to Argos for review (`ARGOS_TOKEN` secret). The report and all screenshots are also uploaded as the `e2e-results` artifact. Baselines come only from CI, because rendering differs between emulators.
+Started by hand from the Actions tab, on any branch; run it before tagging a release. Gets an x86_64 release APK from `.github/actions/release-apk` and runs `e2e/run.sh` on an API 34 emulator twice: the journeys, then the `screens` flow, whose images go to Argos for review (`ARGOS_TOKEN` secret). The report and all screenshots are also uploaded as the `e2e-results` artifact. Baselines come only from CI, because rendering differs between emulators.
+
+**The native build is cached** under the app's native fingerprint (`@expo/fingerprint`, taken before prebuild: Expo config, autolinked native modules, config assets, React Native version). On a hit the cached APK is repacked with the current JS bundle (`@expo/repack-app --js-bundle-only`, re-signed with the cached debug keystore), about a minute instead of a nine-minute build; a miss runs prebuild + Gradle and caches the result. Actions caches are per branch and a branch can only read its own and `main`'s, so `e2e-build-cache.yml` runs on every push to `main` and builds only when the fingerprint changed. The Gradle dependency cache is saved only from `main` for the same reason.
 
 ### Android APK build (`build-android.yml`)
 Triggers on tag push (`v*`). Uses `expo prebuild --platform android --clean` + Gradle (no EAS account needed). Caches pnpm store and Gradle. Signs with keystore stored as GitHub secrets:

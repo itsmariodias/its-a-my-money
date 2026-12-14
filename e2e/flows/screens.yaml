@@ -6,7 +6,7 @@ name: screens
 tags:
   - screenshots
 ---
-- runFlow: ../subflows/start-fresh.yaml
+- runFlow: ../subflows/open-new-install.yaml
 - runFlow: ../subflows/import-baseline.yaml
 # Settings keeps its scroll position until the app restarts, and the import scrolled it.
 - launchApp

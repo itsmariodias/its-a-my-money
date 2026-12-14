@@ -86,7 +86,7 @@ export default function GoalFormSheet({ isOpen, onClose, goal = null, onDelete }
       setName('');
       setAmount('');
       setTargetDate(null);
-      setAccountId(useUIStore.getState().selectedAccountId ?? defaultAccountId(accounts, globalCurrency));
+      setAccountId(defaultAccountId(accounts, globalCurrency, useUIStore.getState().selectedAccountId));
       setColor(DEFAULT_COLOR);
       setIcon(DEFAULT_ICON);
     }

@@ -151,6 +151,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
   const setBiometricLock = useSettingsStore((s) => s.setBiometricLock);
   const showPctChange = useSettingsStore((s) => s.showPctChange);
   const setShowPctChange = useSettingsStore((s) => s.setShowPctChange);
+  const resetPreferences = useSettingsStore((s) => s.resetPreferences);
   const setAccounts = useAccountsStore((s) => s.setAccounts);
   const setTransactions = useTransactionsStore((s) => s.setTransactions);
   const setTransfers = useTransfersStore((s) => s.setTransfers);
@@ -365,6 +366,8 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
     setOperationMessage('Importing…');
     try {
       await importDb.importAll(data);
+      // The import gives accounts new ids, which may match the filter's by chance.
+      useUIStore.getState().setSelectedAccountId(null);
       const [accs, txns, trfs, bdgs, gls] = await Promise.all([
         accountsDb.getAll(),
         transactionsDb.getAll(),
@@ -400,18 +403,14 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
     setOperationMessage('Resetting…');
     try {
       await resetDb.resetAll();
-      await settingsDb.set('accent_color', '#FFB300');
+      useUIStore.getState().setSelectedAccountId(null);
       const [accs, txns, trfs] = await Promise.all([accountsDb.getAll(), transactionsDb.getAll(), transfersDb.getAll()]);
       setAccounts(accs);
       setTransactions(txns);
       setTransfers(trfs);
       setBudgets([]);
       setGoals([]);
-      setCurrency('USD');
-      setAccentColor('#FFB300');
-      setNumberFormat('en-US');
-      setDateFormat('DD/MM/YYYY');
-      setBiometricLock(false);
+      resetPreferences();
       await loadCategories();
       setInfoModal({ icon: 'check-circle', iconColor: '#4CAF50', title: 'Reset Successful', message: 'All data has been cleared and the app restored to its default state.' });
     } catch {

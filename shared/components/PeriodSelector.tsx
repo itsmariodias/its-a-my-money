@@ -30,7 +30,10 @@ export function PeriodSelector({ mode, date, onChange }: Props) {
         >
           <MaterialIcons name="chevron-left" size={24} color={textColor} />
         </TouchableOpacity>
-        <Text style={[styles.label, { color: textColor }]}>{periodNavLabel(mode, date)}</Text>
+        {/* Shrinks rather than pushing the mode tabs off a narrow screen (#68). */}
+        <Text style={[styles.label, { color: textColor }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+          {periodNavLabel(mode, date)}
+        </Text>
         <TouchableOpacity
           onPress={() => onChange(mode, navigatePeriod(mode, date, 1))}
           hitSlop={10}
@@ -42,15 +45,18 @@ export function PeriodSelector({ mode, date, onChange }: Props) {
       </View>
 
       <View style={styles.right}>
-        {/* Today button — always rendered to avoid layout shift */}
+        {/* Today button: an icon, so the row fits at 360 dp. Always rendered to avoid layout shift. */}
         <TouchableOpacity
           style={[styles.todayBtn, { borderColor, opacity: showToday ? 1 : 0 }]}
           onPress={() => onChange(mode, new Date())}
           hitSlop={6}
           disabled={!showToday}
           accessibilityRole="button"
+          accessibilityLabel="Today"
+          accessibilityElementsHidden={!showToday}
+          importantForAccessibility={showToday ? 'auto' : 'no-hide-descendants'}
         >
-          <Text style={[styles.todayText, { color: accentColor }]}>Today</Text>
+          <MaterialIcons name="today" size={18} color={accentColor} />
         </TouchableOpacity>
 
         {/* Mode tabs */}
@@ -86,27 +92,25 @@ const styles = StyleSheet.create({
   right: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
   },
   todayBtn: {
-    paddingHorizontal: 8,
-    paddingVertical: 12,
+    padding: 6,
     borderRadius: 6,
     borderWidth: 1,
   },
-  todayText: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
   nav: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+    marginRight: 8,
   },
+  // Fills the space between the arrows, so they stay put as the label changes length.
   label: {
+    flex: 1,
     fontSize: 14,
     fontWeight: '600',
-    minWidth: 100,
     textAlign: 'center',
   },
   tabs: {
@@ -115,7 +119,7 @@ const styles = StyleSheet.create({
     padding: 2,
   },
   tab: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     paddingVertical: 10,
     borderRadius: 6,
   },

@@ -18,3 +18,13 @@ export const useBudgetsStore = create<BudgetsState>((set) => ({
   removeBudget: (id) =>
     set((s) => ({ budgets: s.budgets.filter((b) => b.id !== id) })),
 }));
+
+/** The budget already set for this category in this currency: there is at most one. */
+export function existingBudget(
+  budgets: readonly BudgetWithDetails[],
+  categoryId: number | undefined,
+  currency: string,
+): BudgetWithDetails | undefined {
+  if (categoryId == null) return undefined;
+  return budgets.find((b) => b.category_id === categoryId && b.currency === currency);
+}

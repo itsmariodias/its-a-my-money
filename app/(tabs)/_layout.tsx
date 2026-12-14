@@ -182,6 +182,12 @@ export default function TabLayout() {
     categoriesDb.getAll().then(setCategories);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Drop the account filter once its account is gone, so the screens and new entries don't keep
+  // pointing at it (#58). Covers every way an account can disappear.
+  useEffect(() => {
+    if (selectedAccountId != null && !accounts.some((a) => a.id === selectedAccountId)) setSelectedAccountId(null);
+  }, [accounts, selectedAccountId, setSelectedAccountId]);
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const segments = useSegments();

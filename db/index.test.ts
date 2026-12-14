@@ -1,5 +1,6 @@
-import { useAccountsDb, useBudgetsDb, useCategoriesDb, useGoalsDb, useImportDb, useRecurringDb, useSettingsDb, useTransactionsDb, useTransfersDb, type ExportData } from '@/db';
+import { useAccountsDb, useBudgetsDb, useCategoriesDb, useGoalsDb, useImportDb, useRecurringDb, useResetDb, useSettingsDb, useTransactionsDb, useTransfersDb, type ExportData } from '@/db';
 import { getMockDb } from '../__mocks__/expo-sqlite';
+import { PREFERENCE_KEYS } from '@/features/settings/useSettingsStore';
 
 const mockDb = getMockDb();
 
@@ -456,5 +457,72 @@ describe('useImportDb — goals', () => {
     await db.importAll(backup);
     // Then it is skipped rather than attached to some other goal
     expect(insertsInto('goal_allocations')).toHaveLength(2);
+  });
+});
+
+describe('useRecurringDb.catchUp', () => {
+  const db = useRecurringDb();
+  const rec = {
+    id: 9, amount: 50, kind: 'transaction' as const, type: 'expense' as const, category_id: 3, account_id: 1,
+    to_account_id: null, note: null, frequency: 'monthly' as const,
+    start_date: '2026-01-10', end_date: '2026-02-28', next_due_date: '2026-01-10',
+  };
+
+  it('creates no entry past the end date when several due dates were missed', async () => {
+    // Given a monthly item from 10 Jan that ended on 28 Feb, caught up on 20 May
+    await db.catchUp(rec, '2026-05-20');
+    // Then only the January and February entries are written
+    const dates = mockDb.runAsync.mock.calls
+      .filter(([sql]: [string]) => sql.startsWith('INSERT INTO transactions'))
+      .map((call: unknown[]) => call[6]);
+    expect(dates).toEqual(['2026-01-10', '2026-02-10']);
+  });
+
+  it('switches the item off once its end date has passed', async () => {
+    // When the same item is caught up
+    await db.catchUp(rec, '2026-05-20');
+    // Then its next due date moves on and it is marked inactive
+    const update = mockDb.runAsync.mock.calls.find(([sql]: [string]) => sql.startsWith('UPDATE recurring_transactions'));
+    expect(update?.slice(1)).toEqual(['2026-03-10', 0, 9]);
+  });
+});
+
+describe('useImportDb — preferences', () => {
+  const db = useImportDb();
+
+  it('leaves every setting alone, so an unticked "Restore preferences" survives a restart', async () => {
+    // Given a backup carrying preferences and a device-specific key that should never travel
+    const backup = {
+      version: 1, accounts: [], categories: [], transactions: [], transfers: [],
+      settings: { currency: 'EUR', date_format: 'MM/DD/YYYY', theme_id: 'oled', google_email: 'someone@example.com' },
+    } as ExportData;
+    // When it is imported
+    await db.importAll(backup);
+    // Then nothing is written to the settings table; restoring them is up to the caller
+    const settingsWrites = mockDb.runAsync.mock.calls.filter(([sql]: [string]) => sql.includes('settings'));
+    expect(settingsWrites).toEqual([]);
+  });
+});
+
+describe('useResetDb', () => {
+  const db = useResetDb();
+
+  it('removes every preference row, so the defaults still apply after a restart', async () => {
+    // When the app is reset
+    await db.resetAll();
+    // Then each preference key is deleted from the settings table
+    const sql: string = mockDb.execAsync.mock.calls[0][0];
+    const deleted = sql.match(/DELETE FROM settings WHERE key IN \(([^)]*)\)/)?.[1];
+    expect(deleted?.split(', ').map((k) => k.replace(/'/g, ''))).toEqual([...PREFERENCE_KEYS]);
+  });
+
+  it('keeps the device-specific settings such as the Google Drive link', async () => {
+    // When the app is reset
+    await db.resetAll();
+    // Then no backup or device key is touched
+    const sql: string = mockDb.execAsync.mock.calls[0][0];
+    for (const key of ['google_drive_enabled', 'google_email', 'last_backup_at', 'export_directory_uri']) {
+      expect(sql).not.toContain(key);
+    }
   });
 });

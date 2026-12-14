@@ -1,0 +1,116 @@
+name: Release APK for the emulator
+description: >
+  An x86_64 release APK of the checked-out code. The native build is cached under the app's native
+  fingerprint, so it only runs when native code or config changed; otherwise the cached APK gets the
+  current JS bundle (repacked) in about a minute instead of a nine-minute build.
+  Expects Node, pnpm, Java 17 and installed dependencies.
+
+inputs:
+  google-web-client-id:
+    required: true
+  google-ios-client-id:
+    required: true
+  google-ios-url-scheme:
+    required: true
+  repack:
+    description: Put the current JS into a cached APK. Off when only filling the cache.
+    default: 'true'
+
+outputs:
+  apk:
+    description: Path of the APK to install.
+    value: ${{ steps.result.outputs.apk }}
+
+runs:
+  using: composite
+  steps:
+    # Before prebuild: an android/ directory would count towards the fingerprint.
+    # The Google IDs are part of the Expo config, so they are set here as for the build.
+    - name: Fingerprint the native app
+      id: fingerprint
+      shell: bash
+      env:
+        GOOGLE_WEB_CLIENT_ID: ${{ inputs.google-web-client-id }}
+        GOOGLE_IOS_CLIENT_ID: ${{ inputs.google-ios-client-id }}
+        GOOGLE_IOS_URL_SCHEME: ${{ inputs.google-ios-url-scheme }}
+      run: echo "hash=$(npx --no-install fingerprint fingerprint:generate --platform android | jq -r .hash)" >> "$GITHUB_OUTPUT"
+
+    - name: Restore the native build
+      id: native
+      uses: actions/cache/restore@v6
+      with:
+        path: e2e-native
+        key: ${{ runner.os }}-e2e-apk-${{ steps.fingerprint.outputs.hash }}
+        lookup-only: ${{ inputs.repack != 'true' }}
+
+    # --- Cache miss: build from scratch ---
+
+    - name: Restore Gradle cache
+      id: gradle-cache
+      if: steps.native.outputs.cache-hit != 'true'
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: ${{ runner.os }}-e2e-gradle-${{ hashFiles('pnpm-lock.yaml') }}
+        restore-keys: ${{ runner.os }}-e2e-gradle-
+
+    - name: Generate native Android project
+      if: steps.native.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        GOOGLE_WEB_CLIENT_ID: ${{ inputs.google-web-client-id }}
+        GOOGLE_IOS_CLIENT_ID: ${{ inputs.google-ios-client-id }}
+        GOOGLE_IOS_URL_SCHEME: ${{ inputs.google-ios-url-scheme }}
+      run: npx expo prebuild --platform android --clean
+
+    # Signed with the debug key from the generated project, which is enough for the emulator. The
+    # key is kept with the APK because repacking signs again with it.
+    - name: Build release APK
+      if: steps.native.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        (cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64)
+        mkdir -p e2e-native
+        cp android/app/build/outputs/apk/release/app-release.apk android/app/debug.keystore e2e-native/
+
+    # Saved straight away: actions/cache only saves when the whole job passes, and a failing flow fails it.
+    - name: Save the native build
+      if: steps.native.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: e2e-native
+        key: ${{ steps.native.outputs.cache-primary-key }}
+
+    # Only main saves it: caches are per branch, and every branch can read main's.
+    - name: Save Gradle cache
+      if: steps.native.outputs.cache-hit != 'true' && steps.gradle-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
+      uses: actions/cache/save@v6
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
+
+    # --- Cache hit: same native app, so only the JS bundle needs replacing ---
+
+    - name: Repack with the current JS
+      if: steps.native.outputs.cache-hit == 'true' && inputs.repack == 'true'
+      shell: bash
+      run: >
+        npx --yes @expo/repack-app@0.10.4 --platform android --js-bundle-only
+        --source-app e2e-native/app-release.apk --output e2e-native/app-repacked.apk
+        --ks e2e-native/debug.keystore --ks-pass pass:android
+        --ks-key-alias androiddebugkey --ks-key-pass pass:android
+
+    - name: Choose the APK
+      id: result
+      shell: bash
+      run: |
+        if [ -f e2e-native/app-repacked.apk ]; then
+          echo "apk=e2e-native/app-repacked.apk" >> "$GITHUB_OUTPUT"
+        else
+          echo "apk=e2e-native/app-release.apk" >> "$GITHUB_OUTPUT"
+        fi
+        echo "Native fingerprint ${{ steps.fingerprint.outputs.hash }}, cached build: ${{ steps.native.outputs.cache-hit == 'true' }}" >> "$GITHUB_STEP_SUMMARY"

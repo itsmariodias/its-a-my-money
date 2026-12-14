@@ -1,5 +1,7 @@
 import type { Account, Budget, BudgetWithDetails, Category, Goal, GoalAllocation, GoalFields, GoalSplit, GoalWithDetails, RecurringTransaction, RecurringTransactionWithDetails, Transaction, TransactionWithDetails, Transfer, TransferWithDetails } from '@/types';
 import { convertLegacyGoal, isLegacyGoal, type LegacyGoal } from '@/features/goals/legacyGoals';
+import { dueDatesUntil } from '@/features/recurring/recurringUtils';
+import { PREFERENCE_KEYS } from '@/features/settings/useSettingsStore';
 import { useSQLiteContext } from 'expo-sqlite';
 
 // --- Accounts ---
@@ -254,8 +256,7 @@ export function useResetDb() {
           ('Salary', 'income', '#4CAF50', 'work', 1),
           ('Savings', 'income', '#009688', 'savings', 1),
           ('Other Income', 'income', '#9E9E9E', 'attach-money', 1);
-        INSERT OR REPLACE INTO settings (key, value) VALUES ('currency', 'USD');
-        DELETE FROM settings WHERE key IN ('accent_color', 'number_format');
+        DELETE FROM settings WHERE key IN (${PREFERENCE_KEYS.map((k) => `'${k}'`).join(', ')});
       `);
     },
   };
@@ -398,14 +399,7 @@ export function useImportDb() {
           }
         }
 
-        // 9. Settings
-        if (data.settings) {
-          for (const [key, value] of Object.entries(data.settings)) {
-            if (value != null) {
-              await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', key, value);
-            }
-          }
-        }
+        // Preferences are not written here: doImport restores them only when the user asks to.
       });
     },
   };
@@ -538,10 +532,12 @@ export function useRecurringDb() {
         `${RECURRING_SELECT} ORDER BY r.next_due_date ASC`
       ),
 
+    /** Active items with a due date on or before today. Not filtered by end date: an item that
+     *  ended while the app was closed still has the dates before its end to catch up on. */
     getDue: (today: string) =>
       db.getAllAsync<RecurringTransactionWithDetails>(
-        `${RECURRING_SELECT} WHERE r.is_active = 1 AND r.next_due_date <= ? AND (r.end_date IS NULL OR r.end_date >= ?)`,
-        today, today
+        `${RECURRING_SELECT} WHERE r.is_active = 1 AND r.next_due_date <= ?`,
+        today
       ),
 
     getById: (id: number) =>
@@ -562,6 +558,44 @@ export function useRecurringDb() {
         rec.amount!, rec.kind!, rec.type ?? null, rec.category_id ?? null, rec.account_id!, rec.to_account_id ?? null,
         rec.note ?? null, rec.frequency!, rec.start_date!, rec.end_date ?? null, rec.next_due_date!, rec.is_active!, id
       ),
+
+    /**
+     * Writes an entry for every date the item has been due on up to `today` (never past its end
+     * date), then moves next_due_date on and deactivates the item once its end date has passed.
+     * One SQL transaction per item; don't call it inside another.
+     */
+    catchUp: (rec: Omit<RecurringTransaction, 'created_at' | 'is_active'>, today: string) => {
+      const { dates, nextDueDate, isActive } = dueDatesUntil(rec, today);
+      const shiftInvestment = (delta: number, accountId: number) =>
+        db.runAsync(
+          "UPDATE accounts SET current_value = current_value + ? WHERE id=? AND account_type='investment' AND current_value IS NOT NULL",
+          delta, accountId
+        );
+      return db.withTransactionAsync(async () => {
+        for (const date of dates) {
+          if (rec.kind === 'transfer') {
+            await db.runAsync(
+              'INSERT INTO transfers (from_account_id, to_account_id, amount, note, date, recurring_transaction_id) VALUES (?, ?, ?, ?, ?, ?)',
+              rec.account_id, rec.to_account_id!, rec.amount, rec.note ?? null, date, rec.id
+            );
+            // Mirror useTransfersDb.insert: shift current_value on investment accounts
+            await shiftInvestment(-rec.amount, rec.account_id);
+            await shiftInvestment(rec.amount, rec.to_account_id!);
+          } else {
+            await db.runAsync(
+              'INSERT INTO transactions (amount, type, category_id, account_id, note, date, recurring_transaction_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
+              rec.amount, rec.type!, rec.category_id!, rec.account_id, rec.note ?? null, date, rec.id
+            );
+            // Mirror useTransactionsDb.insert: shift current_value on investment accounts
+            await shiftInvestment(rec.type === 'income' ? rec.amount : -rec.amount, rec.account_id);
+          }
+        }
+        await db.runAsync(
+          'UPDATE recurring_transactions SET next_due_date=?, is_active=? WHERE id=?',
+          nextDueDate, isActive ? 1 : 0, rec.id
+        );
+      });
+    },
 
     updateNextDueDate: (id: number, nextDate: string, isActive: number) =>
       db.runAsync(

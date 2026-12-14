@@ -1,4 +1,4 @@
-import { useBudgetsStore } from './useBudgetsStore';
+import { existingBudget, useBudgetsStore } from './useBudgetsStore';
 import type { BudgetWithDetails } from '@/types';
 
 const makeItem = (id: number, overrides: Partial<BudgetWithDetails> = {}): BudgetWithDetails => ({
@@ -68,5 +68,32 @@ describe('useBudgetsStore', () => {
     useBudgetsStore.getState().removeBudget(99);
     // Then nothing changes
     expect(useBudgetsStore.getState().budgets).toHaveLength(1);
+  });
+});
+
+describe('existingBudget', () => {
+  // Food (1) has a USD budget; Transport (2) has a EUR one
+  const budgets = [makeItem(10, { category_id: 1 }), makeItem(11, { category_id: 2, currency: 'EUR' })];
+
+  it('finds the budget for a category in the same currency', () => {
+    // When Food is picked in USD
+    // Then the form edits the existing Food budget
+    expect(existingBudget(budgets, 1, 'USD')?.id).toBe(10);
+  });
+
+  it('finds nothing after moving on to a category without one', () => {
+    // Given Food was picked first, which matched budget 10
+    // When Transport is picked in USD instead
+    // Then there is no match, so saving adds a new budget rather than changing Food's (#59)
+    expect(existingBudget(budgets, 2, 'USD')).toBeUndefined();
+  });
+
+  it('treats the same category in another currency as a different budget', () => {
+    // When Food is picked in EUR
+    expect(existingBudget(budgets, 1, 'EUR')).toBeUndefined();
+  });
+
+  it('finds nothing before a category is picked', () => {
+    expect(existingBudget(budgets, undefined, 'USD')).toBeUndefined();
   });
 });

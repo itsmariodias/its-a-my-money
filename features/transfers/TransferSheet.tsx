@@ -82,8 +82,7 @@ export default function TransferSheet({ isOpen, onClose, transfer = null, onDele
     } else {
       setAmount('');
       setToAmount('');
-      const filteredAccountId = useUIStore.getState().selectedAccountId;
-      const defaultFromId = filteredAccountId ?? defaultAccountId(accounts, globalCurrency);
+      const defaultFromId = defaultAccountId(accounts, globalCurrency, useUIStore.getState().selectedAccountId);
       setFromAccountId(defaultFromId);
       setToAccountId(defaultToAccountId(accounts, defaultFromId));
       setNote('');
