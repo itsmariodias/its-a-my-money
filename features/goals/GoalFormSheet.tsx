@@ -27,7 +27,7 @@ import { useUIStore } from '@/shared/store/useUIStore';
 import { formatAmount, getCurrencySymbol } from '@/constants/currencies';
 import { useAppTheme } from '@/shared/components/useAppTheme';
 import { sheetStyles } from '@/constants/sheetStyles';
-import { showToast } from '@/shared/toast';
+import { showToastAfterSheetCloses } from '@/shared/toast';
 import { requestNotificationPermission } from '@/features/backup/notifications';
 import { todayString } from '@/shared/dates';
 import GoalMoveSheet from './GoalMoveSheet';
@@ -114,10 +114,10 @@ export default function GoalFormSheet({ isOpen, onClose, goal = null, onDelete }
     try {
       if (goal) {
         await goalsDb.update(goal.id, fields);
-        showToast('Goal updated');
+        showToastAfterSheetCloses('Goal updated');
       } else {
         await goalsDb.insert(fields);
-        showToast('Goal saved');
+        showToastAfterSheetCloses('Goal saved');
       }
       const prevGoals = useGoalsStore.getState().goals;
       const currGoals = await goalsDb.getAll();
@@ -142,7 +142,7 @@ export default function GoalFormSheet({ isOpen, onClose, goal = null, onDelete }
     try {
       await goalsDb.setArchived(liveGoal.id, archiving ? new Date().toISOString() : null);
       setGoals(await goalsDb.getAll());
-      showToast(archiving ? 'Goal completed' : 'Goal restored');
+      showToastAfterSheetCloses(archiving ? 'Goal completed' : 'Goal restored');
       triggerCloseRef.current();
     } catch {
       setErrorModal(archiving ? 'Failed to complete goal.' : 'Failed to restore goal.');

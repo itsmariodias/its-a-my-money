@@ -22,7 +22,7 @@ import { getCurrencyByCode, getCurrencySymbol } from '@/constants/currencies';
 import CurrencyPicker from '@/shared/components/CurrencyPicker';
 import { useAppTheme } from '@/shared/components/useAppTheme';
 import { sheetStyles } from '@/constants/sheetStyles';
-import { showToast } from '@/shared/toast';
+import { showToastAfterSheetCloses } from '@/shared/toast';
 import { requestNotificationPermission } from '@/features/backup/notifications';
 import type { BudgetPeriod, BudgetWithDetails, Category } from '@/types';
 import SheetFooter from '@/shared/components/SheetFooter';
@@ -121,7 +121,7 @@ export default function BudgetFormSheet({ isOpen, onClose, budget = null, onDele
         const refreshed = await budgetsDb.getAll();
         const updated = refreshed.find((b) => b.id === editingId);
         if (updated) updateBudget(updated);
-        showToast('Budget updated');
+        showToastAfterSheetCloses('Budget updated');
       } else {
         const result = await budgetsDb.insert({
           category_id: selectedCategory!.id,
@@ -132,7 +132,7 @@ export default function BudgetFormSheet({ isOpen, onClose, budget = null, onDele
         const refreshed = await budgetsDb.getAll();
         const added = refreshed.find((b) => b.id === result.lastInsertRowId);
         if (added) addBudget(added);
-        showToast('Budget saved');
+        showToastAfterSheetCloses('Budget saved');
       }
       // Best-effort: ask for notification permission so we can alert when the
       // user crosses this budget's limit later. Silently ignored if denied.

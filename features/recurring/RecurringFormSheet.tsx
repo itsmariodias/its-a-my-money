@@ -26,7 +26,7 @@ import { useSettingsStore } from '@/features/settings/useSettingsStore';
 import { getCurrencySymbol } from '@/constants/currencies';
 import { useAppTheme } from '@/shared/components/useAppTheme';
 import { sheetStyles } from '@/constants/sheetStyles';
-import { showToast } from '@/shared/toast';
+import { showToastAfterSheetCloses } from '@/shared/toast';
 import type { Category, RecurringFrequency, RecurringKind, RecurringTransactionWithDetails } from '@/types';
 import { todayString } from '@/shared/dates';
 import { advanceDate } from './dateUtils';
@@ -223,7 +223,7 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
         });
         const updated = await recurringDb.getById(recurring.id);
         if (updated) updateRecurring(updated);
-        showToast('Recurring updated');
+        showToastAfterSheetCloses('Recurring updated');
       } else {
         const result = await recurringDb.insert({
           amount: parsedAmount,
@@ -242,7 +242,7 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
         await generateOverdue(result.lastInsertRowId, parsedAmount);
         const added = await recurringDb.getById(result.lastInsertRowId);
         if (added) addRecurring(added);
-        showToast('Recurring saved');
+        showToastAfterSheetCloses('Recurring saved');
       }
       triggerCloseRef.current();
     } catch {

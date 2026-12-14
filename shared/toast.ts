@@ -23,3 +23,16 @@ export function showToast(text: string) {
     marginBottom: TAB_BAR_HEIGHT + (initialWindowMetrics?.insets.bottom ?? 0) + GAP_ABOVE_TAB_BAR,
   });
 }
+
+// A sheet slides out for 220 ms and fades its backdrop for 150 ms, then hides its Modal.
+const SHEET_CLOSE_MS = 500;
+
+/**
+ * showToast for a sheet that is closing as it saves. While a Modal has focus the snackbar attaches
+ * to that Modal's view, so shown straight away it would go when the sheet does. Shown once the sheet
+ * has gone, it lands on the screen or full-screen list underneath. (Modal's onDismiss would say
+ * exactly when, but React Native only fires it on iOS.)
+ */
+export function showToastAfterSheetCloses(text: string) {
+  setTimeout(() => showToast(text), SHEET_CLOSE_MS);
+}
