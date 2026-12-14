@@ -334,6 +334,9 @@ eas.json                              # EAS Build profiles (development + produc
     ci.yml                            # Lint + type-check on push/PR
     build-android.yml                 # Signed APK build on tag push (v*)
     e2e.yml                           # Maestro flows on an emulator, started by hand
+    e2e-build-cache.yml               # On push to main: caches the native E2E build when its fingerprint changed
+  actions/
+    release-apk/action.yml            # E2E APK: cached native build + repacked JS, or a full build on a miss
 ```
 
 ### Data Layer
@@ -589,7 +592,9 @@ All filter state is local to `TransactionsScreen` — nothing in UIStore.
 Runs on every push to `main` and on all PRs. Runs `pnpm lint` and `pnpm typecheck`.
 
 ### E2E (`e2e.yml`)
-Started by hand from the Actions tab, on any branch; run it before tagging a release. Builds an x86_64 release APK and runs `e2e/run.sh` on an API 34 emulator twice: the journeys, then the `screens` flow, whose images go to Argos for review (`ARGOS_TOKEN` secret). The report and all screenshots are also uploaded as the `e2e-results` artifact. Baselines come only from CI, because rendering differs between emulators.
+Started by hand from the Actions tab, on any branch; run it before tagging a release. Gets an x86_64 release APK from `.github/actions/release-apk` and runs `e2e/run.sh` on an API 34 emulator twice: the journeys, then the `screens` flow, whose images go to Argos for review (`ARGOS_TOKEN` secret). The report and all screenshots are also uploaded as the `e2e-results` artifact. Baselines come only from CI, because rendering differs between emulators.
+
+**The native build is cached** under the app's native fingerprint (`@expo/fingerprint`, taken before prebuild: Expo config, autolinked native modules, config assets, React Native version). On a hit the cached APK is repacked with the current JS bundle (`@expo/repack-app --js-bundle-only`, re-signed with the cached debug keystore), about a minute instead of a nine-minute build; a miss runs prebuild + Gradle and caches the result. Actions caches are per branch and a branch can only read its own and `main`'s, so `e2e-build-cache.yml` runs on every push to `main` and builds only when the fingerprint changed. The Gradle dependency cache is saved only from `main` for the same reason.
 
 ### Android APK build (`build-android.yml`)
 Triggers on tag push (`v*`). Uses `expo prebuild --platform android --clean` + Gradle (no EAS account needed). Caches pnpm store and Gradle. Signs with keystore stored as GitHub secrets:
