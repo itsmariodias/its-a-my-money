@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { Snackbar } from 'react-native-snackbar';
 import { initialWindowMetrics } from 'react-native-safe-area-context';
 import { TAB_BAR_HEIGHT } from '@/constants/layout';
@@ -19,8 +20,9 @@ export function showToast(text: string) {
     // The accent reads on every theme; the OLED card colour would vanish against its black.
     backgroundColor: accentColor,
     textColor: isLightColor(accentColor) ? '#000000' : '#ffffff',
-    // Above the tab bar rather than over it, so the tabs keep taking taps (#66).
-    marginBottom: TAB_BAR_HEIGHT + (initialWindowMetrics?.insets.bottom ?? 0) + GAP_ABOVE_TAB_BAR,
+    // Above the tab bar rather than over it, so the tabs keep taking taps (#66). Android already
+    // places the snackbar above the navigation bar (measured on the E2E screenshots); iOS is unchecked.
+    marginBottom: TAB_BAR_HEIGHT + GAP_ABOVE_TAB_BAR + (Platform.OS === 'ios' ? initialWindowMetrics?.insets.bottom ?? 0 : 0),
   });
 }
 
