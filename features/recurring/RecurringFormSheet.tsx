@@ -17,7 +17,6 @@ import InfoModal from '@/shared/components/InfoModal';
 import { Text } from '@/shared/components/Themed';
 import AccountCardPicker from '@/shared/components/AccountCardPicker';
 import { useRecurringDb } from '@/db';
-import { useSQLiteContext } from 'expo-sqlite';
 import { useAccountsStore } from '@/features/accounts/useAccountsStore';
 import { defaultAccountId, defaultToAccountId, getAccountCurrency } from '@/features/accounts/currencyUtils';
 import { categoriesOfType, useCategoriesStore } from '@/features/transactions/useCategoriesStore';
@@ -56,7 +55,6 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
   const updateRecurring = useRecurringStore((s) => s.updateRecurring);
   const globalCurrency = useSettingsStore((s) => s.currency);
 
-  const db = useSQLiteContext();
   const allCategories = useCategoriesStore((s) => s.categories);
   const recurringDb = useRecurringDb();
 
@@ -134,45 +132,6 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
 
   // Generate all overdue entries for a recurring rule immediately after save,
   // handling the case where the app already ran its daily check earlier today.
-  const generateOverdue = useCallback(async (recurringId: number, parsedAmount: number) => {
-    const today = todayString();
-    if (startDate > today) return; // start date is in the future, nothing due yet
-    await db.withTransactionAsync(async () => {
-      let dueDate = startDate;
-      while (dueDate <= today) {
-        if (kind === 'transfer') {
-          await db.runAsync(
-            'INSERT INTO transfers (from_account_id, to_account_id, amount, note, date, recurring_transaction_id) VALUES (?, ?, ?, ?, ?, ?)',
-            fromAccountId!, toAccountId!, parsedAmount, note.trim() || null, dueDate, recurringId
-          );
-          await db.runAsync(
-            "UPDATE accounts SET current_value = current_value + ? WHERE id=? AND account_type='investment' AND current_value IS NOT NULL",
-            -parsedAmount, fromAccountId!
-          );
-          await db.runAsync(
-            "UPDATE accounts SET current_value = current_value + ? WHERE id=? AND account_type='investment' AND current_value IS NOT NULL",
-            parsedAmount, toAccountId!
-          );
-        } else {
-          await db.runAsync(
-            'INSERT INTO transactions (amount, type, category_id, account_id, note, date, recurring_transaction_id) VALUES (?, ?, ?, ?, ?, ?, ?)',
-            parsedAmount, type, selectedCategory!.id, fromAccountId!, note.trim() || null, dueDate, recurringId
-          );
-          await db.runAsync(
-            "UPDATE accounts SET current_value = current_value + ? WHERE id=? AND account_type='investment' AND current_value IS NOT NULL",
-            type === 'income' ? parsedAmount : -parsedAmount, fromAccountId!
-          );
-        }
-        dueDate = advanceDate(dueDate, frequency, startDate);
-      }
-      const isActive = endDate == null || dueDate <= endDate ? 1 : 0;
-      await db.runAsync(
-        'UPDATE recurring_transactions SET next_due_date=?, is_active=? WHERE id=?',
-        dueDate, isActive, recurringId
-      );
-    });
-  }, [db, kind, startDate, type, selectedCategory, fromAccountId, toAccountId, note, frequency, endDate]);
-
   const validate = (): boolean => {
     const parsedAmount = parseFloat(amount);
     if (!parsedAmount || parsedAmount <= 0) return false;
@@ -225,7 +184,7 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
         if (updated) updateRecurring(updated);
         Snackbar.show({ text: 'Recurring updated', duration: Snackbar.LENGTH_SHORT });
       } else {
-        const result = await recurringDb.insert({
+        const fields = {
           amount: parsedAmount,
           kind,
           type: kind === 'transaction' ? type : null,
@@ -237,9 +196,9 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
           start_date: startDate,
           end_date: endDate,
           next_due_date: startDate,
-          is_active: 1,
-        });
-        await generateOverdue(result.lastInsertRowId, parsedAmount);
+        };
+        const result = await recurringDb.insert({ ...fields, is_active: 1 });
+        await recurringDb.catchUp({ ...fields, id: result.lastInsertRowId }, todayString());
         const added = await recurringDb.getById(result.lastInsertRowId);
         if (added) addRecurring(added);
         Snackbar.show({ text: 'Recurring saved', duration: Snackbar.LENGTH_SHORT });
@@ -248,7 +207,7 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
     } catch {
       setErrorModal('Failed to save recurring.');
     }
-  }, [amount, kind, type, selectedCategory, fromAccountId, toAccountId, frequency, startDate, endDate, note, recurring, generateOverdue]);
+  }, [amount, kind, type, selectedCategory, fromAccountId, toAccountId, frequency, startDate, endDate, note, recurring]);
 
   const { accentColor, onAccentColor, cardBg: bg, textColor, subColor: subTextColor, inputBg, borderColor } = useAppTheme();
 

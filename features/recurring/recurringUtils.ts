@@ -50,3 +50,30 @@ export function expandOccurrences(
   }
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
+
+export interface CatchUp {
+  /** Every date the item was due on, oldest first. */
+  dates: string[];
+  /** The first due date after them, stored as next_due_date. */
+  nextDueDate: string;
+  /** False once the next due date is past the end date. */
+  isActive: boolean;
+}
+
+/**
+ * The due dates a recurring item has missed, from its next_due_date up to `today`, and never past
+ * its end_date: an item that ended while the app was closed only catches up to its last date.
+ */
+export function dueDatesUntil(
+  item: Pick<RecurringTransaction, 'frequency' | 'start_date' | 'end_date' | 'next_due_date'>,
+  today: string,
+): CatchUp {
+  const last = item.end_date !== null && item.end_date < today ? item.end_date : today;
+  const dates: string[] = [];
+  let date = item.next_due_date;
+  for (let i = 0; i < MAX_OCCURRENCES_PER_ITEM && date <= last; i++) {
+    dates.push(date);
+    date = advanceDate(date, item.frequency, item.start_date);
+  }
+  return { dates, nextDueDate: date, isActive: item.end_date === null || date <= item.end_date };
+}
