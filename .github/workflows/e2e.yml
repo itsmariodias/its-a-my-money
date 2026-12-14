@@ -68,6 +68,8 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      E2E_FLOW: e2e/flows/${{ matrix.flow }}.yaml
     strategy:
       fail-fast: false
       matrix:
@@ -90,24 +92,10 @@ jobs:
           curl -fsSL https://get.maestro.mobile.dev | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
-      - name: Allow hardware acceleration for the emulator
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
-      # google_apis images allow root, which e2e/run.sh needs to set the clock.
       - name: Run ${{ matrix.flow }}
         id: run
-        uses: reactivecircus/android-emulator-runner@v2
-        env:
-          E2E_FLOW: e2e/flows/${{ matrix.flow }}.yaml
+        uses: ./.github/actions/emulator
         with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_7
-          disable-animations: false
           script: e2e/run.sh e2e-apk/*.apk --format=JUNIT --output=e2e-results/report.xml --test-output-dir=e2e-results/output
 
       # The screens-* flows each upload a part of one Argos build, which Argos compares once every part

@@ -1,0 +1,80 @@
+name: Android emulator
+description: >
+  Boots the E2E emulator and runs a script on it. With snapshot 'create', it instead makes the
+  cached snapshot the flow jobs boot from, if there is none yet.
+
+# A cold boot takes ~40 s, plus ~40 s to download the system image, in every flow job. The cache
+# holds the system image and an AVD with a booted snapshot, so a flow job restores it and resumes
+# the emulator in a few seconds. A snapshot only loads on an identical device, which is why the
+# snapshot and the flow jobs share this one configuration. On a miss, or a snapshot the emulator
+# refuses (a newer emulator release), it cold boots as before: slower, never broken.
+#
+# Bump the -v suffix of the key to throw the snapshot away, for example after changing the device.
+
+inputs:
+  script:
+    description: What to run once the emulator is up (flow mode).
+    default: ''
+  snapshot:
+    description: "'use' to boot from the cached snapshot and run the script, 'create' to cache one."
+    default: use
+
+runs:
+  using: composite
+  steps:
+    - name: Allow hardware acceleration for the emulator
+      shell: bash
+      run: |
+        echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+        sudo udevadm control --reload-rules
+        sudo udevadm trigger --name-match=kvm
+
+    - name: Restore the emulator snapshot
+      id: avd
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          ~/.android/avd/*
+          ~/.android/adb*
+          /usr/local/lib/android/sdk/system-images/android-34/google_apis/x86_64
+        key: ${{ runner.os }}-e2e-avd-34-google_apis-x86_64-pixel_7-v1
+        lookup-only: ${{ inputs.snapshot == 'create' }}
+
+    # Boots, and saves a snapshot when the action shuts the emulator down.
+    - name: Create the snapshot
+      if: inputs.snapshot == 'create' && steps.avd.outputs.cache-hit != 'true'
+      uses: reactivecircus/android-emulator-runner@v2
+      with:
+        api-level: 34
+        target: google_apis
+        arch: x86_64
+        profile: pixel_7
+        force-avd-creation: false
+        emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+        disable-animations: false
+        script: echo "Snapshot taken on shutdown."
+
+    - name: Cache the snapshot
+      if: inputs.snapshot == 'create' && steps.avd.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: |
+          ~/.android/avd/*
+          ~/.android/adb*
+          /usr/local/lib/android/sdk/system-images/android-34/google_apis/x86_64
+        key: ${{ steps.avd.outputs.cache-primary-key }}
+
+    # google_apis images allow root, which e2e/run.sh needs to set the clock. -no-snapshot-save
+    # leaves the cached snapshot as it was, whatever the flow did.
+    - name: Run on the emulator
+      if: inputs.snapshot == 'use'
+      uses: reactivecircus/android-emulator-runner@v2
+      with:
+        api-level: 34
+        target: google_apis
+        arch: x86_64
+        profile: pixel_7
+        force-avd-creation: false
+        emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -noaudio -no-boot-anim -camera-back none
+        disable-animations: false
+        script: ${{ inputs.script }}
