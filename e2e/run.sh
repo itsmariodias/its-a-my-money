@@ -3,6 +3,7 @@
 # WIPES the app's data on that emulator.
 #
 # Usage: e2e/run.sh <apk> [maestro test options]
+# Runs every flow in e2e/flows, or only the flow file in E2E_FLOW (e2e/flows/transfer.yaml).
 set -euo pipefail
 
 APP_ID=com.itsmariodias.itsamymoney
@@ -59,4 +60,4 @@ adb shell mkdir -p "$DEVICE_FOLDER"
 adb push "$E2E_DIR/data/baseline.json" "$DEVICE_FOLDER/"
 adb shell content call --uri content://media --method scan_volume --arg external_primary
 
-maestro --device "$ANDROID_SERIAL" test "$@" "$E2E_DIR"
+maestro --device "$ANDROID_SERIAL" test "$@" "${E2E_FLOW:-$E2E_DIR}"
