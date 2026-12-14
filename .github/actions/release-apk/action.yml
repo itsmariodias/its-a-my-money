@@ -20,6 +20,9 @@ outputs:
   apk:
     description: Path of the APK to install.
     value: ${{ steps.result.outputs.apk }}
+  native-key:
+    description: Cache key of the native build for the current fingerprint.
+    value: ${{ steps.native.outputs.cache-primary-key }}
 
 runs:
   using: composite

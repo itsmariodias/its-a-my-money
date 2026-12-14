@@ -13,7 +13,6 @@ jobs:
     timeout-minutes: 45
     outputs:
       flows: ${{ steps.flows.outputs.list }}
-      screen-flows: ${{ steps.flows.outputs.screens }}
 
     steps:
       - name: Checkout repository
@@ -58,7 +57,6 @@ jobs:
         id: flows
         run: |
           echo "list=$(ls e2e/flows/*.yaml | xargs -n1 basename | sed 's/\.yaml$//' | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
-          echo "screens=$(ls e2e/flows/screens-*.yaml | wc -l)" >> "$GITHUB_OUTPUT"
 
   # One emulator per flow, all at once: the run takes as long as the slowest flow, not all of them
   # together. Each flow starts from a fresh install (subflows/open-new-install.yaml), so they don't
@@ -98,15 +96,16 @@ jobs:
         with:
           script: e2e/run.sh e2e-apk/*.apk --format=JUNIT --output=e2e-results/report.xml --test-output-dir=e2e-results/output
 
-      # The screens-* flows each upload a part of one Argos build, which Argos compares once every part
-      # has arrived. A part that failed never arrives, so its screens are not reported as removed.
+      # The screens-* flows each upload a part of one Argos build. A part whose flow failed is not
+      # uploaded, since its screens would be missing or wrong, so the result job finalizes the build
+      # with the parts that arrived instead of Argos waiting for a fixed number.
       - name: Upload screens to Argos
         if: startsWith(matrix.flow, 'screens-') && steps.run.outcome == 'success'
         env:
           ARGOS_TOKEN: ${{ secrets.ARGOS_TOKEN }}
         run: >
           npx --yes @argos-ci/cli@7.2.0 upload e2e-results/output/*/${{ matrix.flow }}/takeScreenshot
-          --parallel --parallel-total ${{ needs.build.outputs.screen-flows }}
+          --parallel --parallel-total -1
           --parallel-nonce ${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload report and screenshots
@@ -124,6 +123,17 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     steps:
+      # Compares the screens that were uploaded. When none were (no screens flow passed), Argos records
+      # a skipped build. Its failure must not hide the flows' result below.
+      - name: Finalize the Argos build
+        if: needs.build.result == 'success'
+        continue-on-error: true
+        env:
+          ARGOS_TOKEN: ${{ secrets.ARGOS_TOKEN }}
+        run: >
+          npx --yes @argos-ci/cli@7.2.0 finalize --skip-if-empty
+          --parallel-nonce ${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Every flow passed
         run: |
           echo "Build: ${{ needs.build.result }}, flows: ${{ needs.flow.result }}"
