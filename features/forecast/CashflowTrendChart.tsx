@@ -4,7 +4,7 @@ import { Text } from '@/shared/components/Themed';
 import { useAppTheme } from '@/shared/components/useAppTheme';
 import { useSettingsStore } from '@/features/settings/useSettingsStore';
 import { formatAmount, formatCompact } from '@/constants/currencies';
-import { monthLabel, niceAxis } from './forecastUtils';
+import { monthLabel, niceAxis, savingsRateDisplay } from './forecastUtils';
 import type { CashflowTrend } from './useCashflowTrend';
 
 interface Props {
@@ -52,6 +52,7 @@ export default function CashflowTrendChart({ trend, currency, width }: Props) {
   const selected = rows.find((r) => r.month === selectedMonth) ?? null;
   const detail = selected ?? rows.filter((r) => r.month <= currentMonth).pop() ?? rows[0];
   const net = detail.income - detail.expense;
+  const savingsRate = savingsRateDisplay(summary.savingsRate);
   // Only filled in for a single selected account — see monthlyCashflow.
   const hasTransfers = rows.some((r) => r.transferIn > 0 || r.transferOut > 0);
 
@@ -171,8 +172,8 @@ export default function CashflowTrendChart({ trend, currency, width }: Props) {
         </View>
         <View style={styles.summaryItem}>
           <Text style={[styles.summaryLabel, { color: subColor }]}>Savings rate</Text>
-          <Text style={[styles.summaryValue, { color: textColor }]}>
-            {summary.savingsRate === null ? '—' : `${Math.round(summary.savingsRate)}%`}
+          <Text style={[styles.summaryValue, { color: savingsRate.isCapped ? EXPENSE_COLOR : textColor }]}>
+            {savingsRate.label}
           </Text>
         </View>
       </View>
