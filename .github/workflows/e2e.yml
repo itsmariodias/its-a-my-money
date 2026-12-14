@@ -7,10 +7,12 @@ permissions:
   contents: read
 
 jobs:
-  e2e:
-    name: Maestro flows on Android
+  build:
+    name: Build the APK
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
+    outputs:
+      flows: ${{ steps.flows.outputs.list }}
 
     steps:
       - name: Checkout repository
@@ -43,6 +45,41 @@ jobs:
           google-ios-client-id: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
           google-ios-url-scheme: ${{ secrets.GOOGLE_IOS_URL_SCHEME }}
 
+      - name: Share the APK with the flow jobs
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-apk
+          path: ${{ steps.apk.outputs.apk }}
+          retention-days: 1
+
+      # Every file in e2e/flows gets its own job, so a new flow runs in parallel without editing this file.
+      - name: List the flows
+        id: flows
+        run: echo "list=$(ls e2e/flows/*.yaml | xargs -n1 basename | sed 's/\.yaml$//' | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+
+  # One emulator per flow, all at once: the run takes as long as the slowest flow, not all of them
+  # together. Each flow starts from a fresh install (subflows/open-new-install.yaml), so they don't
+  # depend on each other.
+  flow:
+    name: ${{ matrix.flow }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        flow: ${{ fromJSON(needs.build.outputs.flows) }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Download the APK
+        uses: actions/download-artifact@v7
+        with:
+          name: e2e-apk
+          path: e2e-apk
+
       - name: Install Maestro
         env:
           MAESTRO_VERSION: 2.13.0
@@ -57,40 +94,42 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       # google_apis images allow root, which e2e/run.sh needs to set the clock.
-      - name: Check behaviour
+      - name: Run ${{ matrix.flow }}
+        id: run
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          E2E_FLOW: e2e/flows/${{ matrix.flow }}.yaml
         with:
           api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_7
           disable-animations: false
-          script: e2e/run.sh ${{ steps.apk.outputs.apk }} --exclude-tags=screenshots --format=JUNIT --output=e2e-results/report.xml --test-output-dir=e2e-results/journeys
-
-      # Runs even when a journey failed, so appearance is always compared.
-      - name: Capture screens
-        id: capture
-        if: "!cancelled() && steps.apk.outcome == 'success'"
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_7
-          disable-animations: false
-          script: e2e/run.sh ${{ steps.apk.outputs.apk }} --include-tags=screenshots --test-output-dir=e2e-results/screens
+          script: e2e/run.sh e2e-apk/*.apk --format=JUNIT --output=e2e-results/report.xml --test-output-dir=e2e-results/output
 
       # Only a complete set: Argos would report the missing screens as removed.
       - name: Upload screens to Argos
-        if: "!cancelled() && steps.capture.outcome == 'success'"
+        if: matrix.flow == 'screens' && steps.run.outcome == 'success'
         env:
           ARGOS_TOKEN: ${{ secrets.ARGOS_TOKEN }}
-        run: npx --yes @argos-ci/cli@7.2.0 upload e2e-results/screens/*/screens/takeScreenshot
+        run: npx --yes @argos-ci/cli@7.2.0 upload e2e-results/output/*/screens/takeScreenshot
 
       - name: Upload report and screenshots
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-results
+          name: e2e-results-${{ matrix.flow }}
           path: e2e-results
           if-no-files-found: ignore
+
+  # One check that passes only when every flow did, to require in branch protection.
+  result:
+    name: E2E
+    needs: [build, flow]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every flow passed
+        run: |
+          echo "Build: ${{ needs.build.result }}, flows: ${{ needs.flow.result }}"
+          test "${{ needs.build.result }}" = success && test "${{ needs.flow.result }}" = success
