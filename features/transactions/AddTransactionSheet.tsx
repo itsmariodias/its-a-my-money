@@ -36,6 +36,7 @@ import { useAppTheme } from '@/shared/components/useAppTheme';
 import { sheetStyles } from '@/constants/sheetStyles';
 import type { Category, GoalAllocation, GoalSplit, TransactionWithDetails } from '@/types';
 import SheetFooter from '@/shared/components/SheetFooter';
+import ToastHost from '@/shared/components/ToastHost';
 
 // Height for 3 rows of category items: 3 × (paddingV 8 + circle 44 + gap 4 + label 14) + 2 × row-gap 8
 const CATEGORY_GRID_3_ROWS = 230;
@@ -472,6 +473,7 @@ export default function AddTransactionSheet({ isOpen, onClose, transaction = nul
           />
         </Animated.View>
       </View>
+      <ToastHost />
     </Modal>
     <InfoModal
       visible={!!errorModal}

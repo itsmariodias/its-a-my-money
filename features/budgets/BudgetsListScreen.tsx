@@ -23,6 +23,7 @@ import BudgetFormSheet from './BudgetFormSheet';
 import { currentPeriodRange, spentInRange, periodLabel } from './periodUtils';
 import type { BudgetWithDetails } from '@/types';
 import { budgetStatusColor } from './budgetStatus';
+import ToastHost from '@/shared/components/ToastHost';
 
 interface Props {
   isOpen: boolean;
@@ -200,6 +201,7 @@ export default function BudgetsListScreen({ isOpen, onClose }: Props) {
         title="Error"
         message={errorModal ?? ''}
       />
+      <ToastHost />
     </Modal>
   );
 }

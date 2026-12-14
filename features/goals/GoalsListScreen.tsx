@@ -24,6 +24,7 @@ import { goalProgress, goalStatusColor, isActiveGoal, reservedByAccount, targetD
 import GoalPaceHint from './GoalPaceHint';
 import { useAvailableBalances } from './useAvailableBalances';
 import type { GoalWithDetails } from '@/types';
+import ToastHost from '@/shared/components/ToastHost';
 
 interface Props {
   isOpen: boolean;
@@ -260,6 +261,7 @@ export default function GoalsListScreen({ isOpen, onClose }: Props) {
         title="Error"
         message={errorModal ?? ''}
       />
+      <ToastHost />
     </Modal>
   );
 }

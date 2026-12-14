@@ -23,6 +23,7 @@ import { todayString } from '@/shared/dates';
 import RecurringFormSheet from './RecurringFormSheet';
 import { getRecurringItemCurrency } from './recurringUtils';
 import { useRecurringStore } from './useRecurringStore';
+import ToastHost from '@/shared/components/ToastHost';
 
 const FREQ_LABELS: Record<RecurringFrequency, string> = {
   daily: 'Daily',
@@ -230,6 +231,7 @@ export default function RecurringListScreen({ isOpen, onClose }: Props) {
         title="Error"
         message={errorModal ?? ''}
       />
+      <ToastHost />
     </Modal>
   );
 }

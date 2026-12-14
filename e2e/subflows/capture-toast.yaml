@@ -1,8 +1,12 @@
 # Takes the screenshot ${NAME} while the confirmation ${TEXT} is showing. capture.yaml waits too
-# long: the message slides in for about 250 ms and stays for 1.5 s, so this waits a fixed moment
-# after it appears, by which time it has settled and the sheet behind it has closed.
+# long: the message slides in and stays for 2 s, so this waits a fixed moment after it appears, by
+# which time it has settled and the sheet behind it has closed. It then waits for the message to go,
+# because it covers the header the next step may tap.
 appId: com.itsmariodias.itsamymoney
 ---
 - assertVisible: ${TEXT}
 - evalScript: ${const end = Date.now() + 700; while (Date.now() < end) {}}
 - takeScreenshot: ${NAME}
+- extendedWaitUntil:
+    notVisible: ${TEXT}
+    timeout: 10000

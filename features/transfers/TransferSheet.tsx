@@ -32,6 +32,7 @@ import { todayString } from '@/shared/dates';
 import { sheetStyles } from '@/constants/sheetStyles';
 import type { TransferWithDetails } from '@/types';
 import SheetFooter from '@/shared/components/SheetFooter';
+import ToastHost from '@/shared/components/ToastHost';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 
@@ -358,6 +359,7 @@ export default function TransferSheet({ isOpen, onClose, transfer = null, onDele
           />
         </Animated.View>
       </View>
+      <ToastHost />
     </Modal>
     <InfoModal
       visible={!!errorModal}

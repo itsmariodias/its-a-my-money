@@ -36,6 +36,7 @@ import { goalProgress, isActiveGoal, type GoalMoveDirection } from './goalUtils'
 import { notifyGoalsReached } from '@/features/transactions/postSaveAlerts';
 import type { GoalWithDetails } from '@/types';
 import SheetFooter from '@/shared/components/SheetFooter';
+import ToastHost from '@/shared/components/ToastHost';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 const DEFAULT_COLOR = '#009688';
@@ -333,6 +334,7 @@ export default function GoalFormSheet({ isOpen, onClose, goal = null, onDelete }
             />
           </Animated.View>
         </View>
+        <ToastHost />
       </Modal>
 
       <GoalMoveSheet

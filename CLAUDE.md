@@ -148,7 +148,7 @@ shared/store/useUIStore.test.ts
 - **Each flow is a user journey** (`e2e/flows/`) that sets up its own data and asserts the correct behaviour, even where a known bug makes it fail. Don't write flows for single bugs. Steps used by several flows go in `e2e/subflows/`.
 - **`e2e/data/baseline.json`** is the made-up backup the flows import. Work out expected totals from the file, not from the app's screen.
 - **Finding elements**: use visible text where it is unique, and a kebab-case `testID` (`transaction-amount`, `settings-import-data`) for inputs, amounts and repeated text. `AccountCardPicker` and `DatePickerField` require one. Keep existing IDs when moving or restyling a component.
-- **`e2e/flows/screens.yaml` is the one flow that isn't a journey**: it captures 22 screens for the visual comparison in Argos. Add a new screen there through `subflows/capture.yaml`, and open sheets on existing items so no cursor blinks. The confirmation message (`toast`, `dark-toast`) goes through `subflows/capture-toast.yaml` instead, which shoots a fixed moment after it appears: it is gone before `capture.yaml` would finish waiting. Skip it locally with `--exclude-tags=screenshots`. The repo and its screenshots are public, so never run it with a real backup.
+- **`e2e/flows/screens.yaml` is the one flow that isn't a journey**: it captures 22 screens for the visual comparison in Argos. Add a new screen there through `subflows/capture.yaml`, and open sheets on existing items so no cursor blinks. The confirmation message (`toast`, `dark-toast`) goes through `subflows/capture-toast.yaml` instead, which shoots a fixed moment after it appears (it is gone before `capture.yaml` would finish waiting) and then waits for it to go, since it covers the header. Skip it locally with `--exclude-tags=screenshots`. The repo and its screenshots are public, so never run it with a real backup.
 
 ## Architecture
 
@@ -292,6 +292,7 @@ shared/                               # Cross-feature reusable code
     PeriodSelector.tsx                # Day/month/year period navigation (logic in shared/periodUtils.ts)
     CurrencyPicker.tsx                # Full-screen searchable currency picker (used by Settings, AccountFormSheet, BudgetFormSheet)
     Themed.tsx                        # Theme-aware Text/View wrappers
+    ToastHost.tsx                     # Where showToast's messages appear: app root + each Modal that stays open while one shows
   dates.ts                            # YYYY-MM-DD ↔ Date boundary + string helpers over date-fns (todayString, addDays, daysBetween, shiftMonth, monthKeyOf)
   dates.test.ts
   icons.ts                            # searchIcons, iconDisplayName (mi:/fa6: name shown), iconLabel (screen-reader label) — every Material icon name (+ FontAwesome 6 brands)
@@ -299,7 +300,7 @@ shared/                               # Cross-feature reusable code
   periodUtils.ts                      # PeriodMode, getDateRange, navigatePeriod (month/year land on the last day of the month; today when stepping into the current period), isCurrentPeriod, periodNavLabel, shortPeriodLabel
   periodUtils.test.ts
   saveToExportFolder.ts               # Android: writes an export into the remembered SAF folder (Export Data + Export Statement)
-  toast.ts                            # showToast() — every confirmation message ("Transaction saved"), styled in one place
+  toast.ts                            # showToast(), showToastAfterSheetCloses() — every confirmation message ("Transaction saved")
   saveToExportFolder.test.ts
   store/
     useUIStore.ts                     # UI state (open sheets, selected account filter)
@@ -311,7 +312,6 @@ constants/
   theme.ts                            # getColors(), ACCENT_COLORS, sheetErrorText
   theme.test.ts
   sheetStyles.ts                      # Shared bottom sheet + date picker styles
-  layout.ts                           # TAB_BAR_HEIGHT (shared by the tab bar and showToast)
   google.ts                           # Google OAuth client IDs (read from Expo constants)
 
 db/
@@ -396,7 +396,7 @@ Current shared components:
 - **`IconPicker`** — full-screen search over every Material icon, plus the FontAwesome 6 brands (stored as `fa6:<name>`) when `includeBrands` is set. An empty search lists every icon. It is a list of rows showing each icon with its family-prefixed name (`iconDisplayName`: `mi:local-grocery-store`, `fa6:cc-visa`; the `mi:` is display only, Material names are stored bare, and a typed prefix is ignored by the search), not a grid, and the list mounts only after the modal's `onShow`: a Modal renders its contents before appearing, and a 60-tile grid mounted with it held the modal back ~2 s. Icons are still stored as plain names, so nothing changes for backup/restore.
   - The names come from the fonts' own JSON lists in `@expo/vector-icons` (`MaterialIcons.json`, `FontAwesome6Free_meta.json`), imported directly so `shared/icons.ts` loads in the jest tests. Material Icons has a few names for some glyphs (`card-giftcard` / `redeem`), so a search can show the same icon twice; that was judged fine in a search, unlike in the old fixed grid.
 - **`Themed`** — theme-aware `Text` and `View` wrappers.
-- **`showToast(text)`** (`shared/toast.ts`) — the short confirmation after a save or delete. It wraps `react-native-snackbar`, which is native and so shows above sheets and the full-screen lists (all React Native `Modal`s, where a JS view at the root would be hidden). It's accent-coloured, with black or white text by `isLightColor`, and sits above the tab bar so the tabs keep taking taps. Lint rejects importing `react-native-snackbar` anywhere else. **From a sheet that closes as it saves, use `showToastAfterSheetCloses(text)`**: while a Modal has focus the snackbar attaches to that Modal's view and would vanish with the sheet, so it waits 500 ms (the sheet's 220 ms slide + 150 ms fade, plus margin) and lands on the screen or list underneath. `onDismiss` would be exact, but React Native fires it on iOS only. "Save & Add Another" keeps the sheet open and uses plain `showToast`.
+- **`showToast(text)`** (`shared/toast.ts`) — the short confirmation after a save or delete: a rounded, accent-coloured card at the top of the screen (black or white text by `isLightColor`) for 2 s; a tap dismisses it, since it covers the header. Drawn by `react-native-toast-message` through **`ToastHost`** (`shared/components/ToastHost.tsx`). A JS toast is drawn inside the window its host is mounted in, and every React Native `Modal` is a window of its own, so a host is mounted at the app root and inside each Modal that stays open while a message shows: `BudgetsListScreen`, `GoalsListScreen`, `RecurringListScreen`, `GoalFormSheet` (Add/Release), and `AddTransactionSheet` / `TransferSheet` (Save & Add Another). The most recently mounted host shows the message. **From a sheet that closes as it saves, use `showToastAfterSheetCloses(text)`**: it waits 500 ms (the sheet's 220 ms slide + 150 ms fade, plus margin), so the message lands on the screen or list underneath instead of going with the sheet. `Modal.onDismiss` would be exact, but React Native fires it on iOS only. Lint rejects importing `react-native-toast-message` outside these two files.
 
 ### State Management
 Zustand stores hold in-memory app state derived from the DB. DB writes always happen first, then stores are updated. Stores are not persisted — they are populated from SQLite on startup.

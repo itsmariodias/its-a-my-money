@@ -21,6 +21,7 @@ import { useRecurringCheck } from '@/features/recurring/useRecurringCheck';
 import { useAppTheme } from '@/shared/components/useAppTheme';
 import type { ThemeId } from '@/constants/theme';
 import { isValidDateFormat } from '@/constants/dateFormats';
+import ToastHost from '@/shared/components/ToastHost';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -171,6 +172,7 @@ function RootLayoutNav() {
           </TouchableOpacity>
         </View>
       </Modal>
+      <ToastHost />
     </ThemeProvider>
   );
 }

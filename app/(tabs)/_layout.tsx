@@ -15,7 +15,6 @@ import { useUIStore } from '@/shared/store/useUIStore';
 import { useAccountsStore } from '@/features/accounts/useAccountsStore';
 import { useCategoriesStore } from '@/features/transactions/useCategoriesStore';
 import { useCategoriesDb } from '@/db';
-import { TAB_BAR_HEIGHT } from '@/constants/layout';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const HEADER_HEIGHT = 52;
@@ -30,6 +29,7 @@ const TABS = [
   { name: 'accounts',     href: '/accounts',      icon: 'account-balance-wallet', label: 'Accounts',      title: 'Accounts' },
 ] as const;
 
+const TAB_BAR_HEIGHT = 56;
 // Each speed-dial item fades as one offscreen layer, so its children's elevation shadows fade with
 // it; Android sets them apart from the view's opacity otherwise. A layer clips to its view, so the
 // item is padded by this much to hold the shadows, and shifted back to stay where it was.
