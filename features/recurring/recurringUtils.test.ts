@@ -1,5 +1,5 @@
 import type { RecurringTransactionWithDetails } from '@/types';
-import { expandOccurrences, getRecurringItemCurrency, type RecurringTemplate } from './recurringUtils';
+import { expandOccurrences, getRecurringItemCurrency, type RecurringTemplate, dueDatesUntil } from './recurringUtils';
 
 describe('getRecurringItemCurrency', () => {
   it('returns the account currency when present', () => {
@@ -132,5 +132,49 @@ describe('expandOccurrences', () => {
     // Then there are 365 daily rows plus the yearly one, in date order
     expect(occurrences).toHaveLength(366);
     expect(occurrences.map((o) => o.date)).toEqual([...occurrences.map((o) => o.date)].sort());
+  });
+});
+
+describe('dueDatesUntil', () => {
+  const monthly = { frequency: 'monthly' as const, start_date: '2026-02-15', next_due_date: '2026-02-15' };
+
+  it('catches up every missed date when there is no end date', () => {
+    // Given a monthly item from 15 Feb with no end, first opened on 20 May
+    const result = dueDatesUntil({ ...monthly, end_date: null }, '2026-05-20');
+    // Then Feb, Mar, Apr and May are due, and it stays active from 15 Jun
+    expect(result).toEqual({
+      dates: ['2026-02-15', '2026-03-15', '2026-04-15', '2026-05-15'],
+      nextDueDate: '2026-06-15',
+      isActive: true,
+    });
+  });
+
+  it('stops at the end date when the item ended before today', () => {
+    // Given a monthly item from 15 Feb that ended on 31 Mar, first opened on 20 May
+    const result = dueDatesUntil({ ...monthly, end_date: '2026-03-31' }, '2026-05-20');
+    // Then only Feb and Mar are due, and it is no longer active
+    expect(result).toEqual({ dates: ['2026-02-15', '2026-03-15'], nextDueDate: '2026-04-15', isActive: false });
+  });
+
+  it('includes a due date that falls on the end date itself', () => {
+    // Given the item ends on the 15th of a month it is due in
+    const result = dueDatesUntil({ ...monthly, end_date: '2026-03-15' }, '2026-05-20');
+    // Then that last date is still created
+    expect(result.dates).toEqual(['2026-02-15', '2026-03-15']);
+    expect(result.isActive).toBe(false);
+  });
+
+  it('creates nothing when the next due date is already past the end date', () => {
+    // Given an item whose end date is before its first due date
+    const result = dueDatesUntil({ ...monthly, end_date: '2026-02-01' }, '2026-05-20');
+    // Then nothing is due and it is switched off
+    expect(result).toEqual({ dates: [], nextDueDate: '2026-02-15', isActive: false });
+  });
+
+  it('stays active when the end date is still ahead', () => {
+    // Given the item ends after today and after its next due date
+    const result = dueDatesUntil({ ...monthly, end_date: '2026-12-31' }, '2026-03-20');
+    // Then it catches up to today and keeps going
+    expect(result).toEqual({ dates: ['2026-02-15', '2026-03-15'], nextDueDate: '2026-04-15', isActive: true });
   });
 });
