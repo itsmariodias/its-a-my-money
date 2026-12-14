@@ -38,7 +38,12 @@ tags:
     file: ../subflows/capture.yaml
     env:
       NAME: dark-transaction-sheet
-- back
+- tapOn: Save Changes
+- runFlow:
+    file: ../subflows/capture-toast.yaml
+    env:
+      NAME: dark-toast
+      TEXT: Transaction updated
 - tapOn: Settings
 - runFlow:
     file: ../subflows/capture.yaml

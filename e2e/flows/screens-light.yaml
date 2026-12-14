@@ -50,7 +50,13 @@ tags:
     file: ../subflows/capture.yaml
     env:
       NAME: transaction-sheet
-- back
+# Saving it unchanged shows the confirmation at the top without changing any figure.
+- tapOn: Save Changes
+- runFlow:
+    file: ../subflows/capture-toast.yaml
+    env:
+      NAME: toast
+      TEXT: Transaction updated
 - tapOn:
     id: account-filter
 - tapOn:

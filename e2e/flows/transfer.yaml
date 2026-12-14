@@ -40,7 +40,6 @@ tags:
     id: dashboard-expenses
     text: \$1,349\.50
 
-- runFlow: ../subflows/wait-for-snackbar.yaml
 - tapOn:
     id: tab-accounts
 - assertVisible: Checking, balance \$4,769\.75

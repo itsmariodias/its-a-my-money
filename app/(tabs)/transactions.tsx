@@ -28,7 +28,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Snackbar } from 'react-native-snackbar';
+import { showToast } from '@/shared/toast';
 
 
 
@@ -933,7 +933,7 @@ export default function TransactionsScreen() {
     const txns = await transactionsDb.getAll();
     setTransactions(txns);
     await reloadGoals();
-    Snackbar.show({ text: 'Transaction deleted', duration: Snackbar.LENGTH_SHORT });
+    showToast('Transaction deleted');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deletingTx]);
 
@@ -943,7 +943,7 @@ export default function TransactionsScreen() {
     setDeletingTransfer(null);
     await transfersDb.remove(id);
     removeTransfer(id);
-    Snackbar.show({ text: 'Transfer deleted', duration: Snackbar.LENGTH_SHORT });
+    showToast('Transfer deleted');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deletingTransfer]);
 

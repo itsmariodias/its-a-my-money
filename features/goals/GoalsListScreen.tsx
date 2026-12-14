@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Snackbar } from 'react-native-snackbar';
+import { showToast } from '@/shared/toast';
 import { Text } from '@/shared/components/Themed';
 import DeleteModal from '@/shared/components/DeleteModal';
 import InfoModal from '@/shared/components/InfoModal';
@@ -24,6 +24,7 @@ import { goalProgress, goalStatusColor, isActiveGoal, reservedByAccount, targetD
 import GoalPaceHint from './GoalPaceHint';
 import { useAvailableBalances } from './useAvailableBalances';
 import type { GoalWithDetails } from '@/types';
+import ToastHost from '@/shared/components/ToastHost';
 
 interface Props {
   isOpen: boolean;
@@ -118,7 +119,7 @@ export default function GoalsListScreen({ isOpen, onClose }: Props) {
     try {
       await goalsDb.remove(deletingItem.id);
       removeGoal(deletingItem.id);
-      Snackbar.show({ text: 'Goal deleted', duration: Snackbar.LENGTH_SHORT });
+      showToast('Goal deleted');
     } catch {
       setErrorModal('Failed to delete goal.');
     } finally {
@@ -260,6 +261,7 @@ export default function GoalsListScreen({ isOpen, onClose }: Props) {
         title="Error"
         message={errorModal ?? ''}
       />
+      <ToastHost />
     </Modal>
   );
 }

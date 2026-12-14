@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Snackbar } from 'react-native-snackbar';
+import { showToast } from '@/shared/toast';
 import { Text } from '@/shared/components/Themed';
 import DeleteModal from '@/shared/components/DeleteModal';
 import InfoModal from '@/shared/components/InfoModal';
@@ -23,6 +23,7 @@ import BudgetFormSheet from './BudgetFormSheet';
 import { currentPeriodRange, spentInRange, periodLabel } from './periodUtils';
 import type { BudgetWithDetails } from '@/types';
 import { budgetStatusColor } from './budgetStatus';
+import ToastHost from '@/shared/components/ToastHost';
 
 interface Props {
   isOpen: boolean;
@@ -85,7 +86,7 @@ export default function BudgetsListScreen({ isOpen, onClose }: Props) {
     try {
       await budgetsDb.remove(deletingItem.id);
       removeBudget(deletingItem.id);
-      Snackbar.show({ text: 'Budget deleted', duration: Snackbar.LENGTH_SHORT });
+      showToast('Budget deleted');
     } catch {
       setErrorModal('Failed to delete budget.');
     } finally {
@@ -200,6 +201,7 @@ export default function BudgetsListScreen({ isOpen, onClose }: Props) {
         title="Error"
         message={errorModal ?? ''}
       />
+      <ToastHost />
     </Modal>
   );
 }

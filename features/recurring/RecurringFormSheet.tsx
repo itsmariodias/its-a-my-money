@@ -25,7 +25,7 @@ import { useSettingsStore } from '@/features/settings/useSettingsStore';
 import { getCurrencySymbol } from '@/constants/currencies';
 import { useAppTheme } from '@/shared/components/useAppTheme';
 import { sheetStyles } from '@/constants/sheetStyles';
-import { Snackbar } from 'react-native-snackbar';
+import { showToastAfterSheetCloses } from '@/shared/toast';
 import type { Category, RecurringFrequency, RecurringKind, RecurringTransactionWithDetails } from '@/types';
 import { todayString } from '@/shared/dates';
 import { advanceDate } from './dateUtils';
@@ -182,7 +182,7 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
         });
         const updated = await recurringDb.getById(recurring.id);
         if (updated) updateRecurring(updated);
-        Snackbar.show({ text: 'Recurring updated', duration: Snackbar.LENGTH_SHORT });
+        showToastAfterSheetCloses('Recurring updated');
       } else {
         const fields = {
           amount: parsedAmount,
@@ -201,7 +201,7 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
         await recurringDb.catchUp({ ...fields, id: result.lastInsertRowId }, todayString());
         const added = await recurringDb.getById(result.lastInsertRowId);
         if (added) addRecurring(added);
-        Snackbar.show({ text: 'Recurring saved', duration: Snackbar.LENGTH_SHORT });
+        showToastAfterSheetCloses('Recurring saved');
       }
       triggerCloseRef.current();
     } catch {
