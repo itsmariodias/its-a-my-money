@@ -1,0 +1,53 @@
+name: E2E build cache
+
+# Caches are per branch, and a branch can read main's. Building here whenever main's native
+# fingerprint changes means an E2E run on any branch finds a cached native build, and only repacks
+# the JS (see .github/actions/release-apk). Takes a minute when nothing native changed.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-build-cache
+  cancel-in-progress: true
+
+jobs:
+  native-build:
+    name: Cache the native Android build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build or find the native APK
+        uses: ./.github/actions/release-apk
+        with:
+          google-web-client-id: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          google-ios-client-id: ${{ secrets.GOOGLE_IOS_CLIENT_ID }}
+          google-ios-url-scheme: ${{ secrets.GOOGLE_IOS_URL_SCHEME }}
+          repack: 'false'
