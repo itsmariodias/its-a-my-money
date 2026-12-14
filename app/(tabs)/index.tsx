@@ -27,6 +27,7 @@ import CarouselDots from '@/shared/components/CarouselDots';
 import { useCarousel } from '@/shared/components/useCarousel';
 import { getDateRange, shortPeriodLabel, periodNavLabel } from '@/shared/periodUtils';
 import { useAccountsDb, useTransactionsDb, useTransfersDb, useBudgetsDb, useGoalsDb, useRecurringDb } from '@/db';
+import { getTransferSide } from '@/features/transfers/transferSide';
 import { useAccountsStore } from '@/features/accounts/useAccountsStore';
 import { getAccountCurrency } from '@/features/accounts/currencyUtils';
 import { useTransactionsStore } from '@/features/transactions/useTransactionsStore';
@@ -785,8 +786,7 @@ export default function DashboardScreen() {
             recentItems.map((listItem) => {
               if (listItem.kind === 'transfer') {
                 const t = listItem.item;
-                const isOutgoing = t.from_account_id === selectedId;
-                const otherName = (isOutgoing ? t.to_account_name : t.from_account_name) ?? 'Unknown';
+                const { isOutgoing, amount, currency: sideCurrency, otherName } = getTransferSide(t, selectedId, scopeCurrency);
                 const amountColor = isOutgoing ? '#F44336' : '#4CAF50';
                 const amountType = isOutgoing ? 'expense' : 'income';
                 return (
@@ -801,7 +801,7 @@ export default function DashboardScreen() {
                       <Text style={[styles.txDate, { color: subTextColor }]}>{formatDate(t.date, dateFormat)}</Text>
                     </View>
                     <Text style={[styles.txAmount, { color: amountColor }]}>
-                      {formatAmount(t.amount, scopeCurrency, amountType, numberFormat)}
+                      {formatAmount(amount, sideCurrency, amountType, numberFormat)}
                     </Text>
                   </View>
                 );
