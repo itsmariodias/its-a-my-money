@@ -151,6 +151,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
   const setBiometricLock = useSettingsStore((s) => s.setBiometricLock);
   const showPctChange = useSettingsStore((s) => s.showPctChange);
   const setShowPctChange = useSettingsStore((s) => s.setShowPctChange);
+  const resetPreferences = useSettingsStore((s) => s.resetPreferences);
   const setAccounts = useAccountsStore((s) => s.setAccounts);
   const setTransactions = useTransactionsStore((s) => s.setTransactions);
   const setTransfers = useTransfersStore((s) => s.setTransfers);
@@ -403,18 +404,13 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
     try {
       await resetDb.resetAll();
       useUIStore.getState().setSelectedAccountId(null);
-      await settingsDb.set('accent_color', '#FFB300');
       const [accs, txns, trfs] = await Promise.all([accountsDb.getAll(), transactionsDb.getAll(), transfersDb.getAll()]);
       setAccounts(accs);
       setTransactions(txns);
       setTransfers(trfs);
       setBudgets([]);
       setGoals([]);
-      setCurrency('USD');
-      setAccentColor('#FFB300');
-      setNumberFormat('en-US');
-      setDateFormat('DD/MM/YYYY');
-      setBiometricLock(false);
+      resetPreferences();
       await loadCategories();
       setInfoModal({ icon: 'check-circle', iconColor: '#4CAF50', title: 'Reset Successful', message: 'All data has been cleared and the app restored to its default state.' });
     } catch {
