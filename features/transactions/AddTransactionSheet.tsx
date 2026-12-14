@@ -29,7 +29,7 @@ import { hasSplitErrors, isActiveGoal, savedExcluding, validateSplits } from '@/
 import { useTransactionsStore } from '@/features/transactions/useTransactionsStore';
 import { useSettingsStore } from '@/features/settings/useSettingsStore';
 import { useUIStore } from '@/shared/store/useUIStore';
-import { Snackbar } from 'react-native-snackbar';
+import { showToast } from '@/shared/toast';
 import { todayString } from '@/shared/dates';
 import { getCurrencySymbol } from '@/constants/currencies';
 import { useAppTheme } from '@/shared/components/useAppTheme';
@@ -203,7 +203,7 @@ export default function AddTransactionSheet({ isOpen, onClose, transaction = nul
       const before = takeSaveSnapshot();
       await saveTransaction(parsedAmount);
       notifyThresholdsCrossed(before, takeSaveSnapshot(), accounts);
-      Snackbar.show({ text: transaction ? 'Transaction updated' : 'Transaction saved', duration: Snackbar.LENGTH_SHORT });
+      showToast(transaction ? 'Transaction updated' : 'Transaction saved');
       triggerCloseRef.current();
     } catch {
       setErrorModal('Failed to save transaction.');
@@ -218,7 +218,7 @@ export default function AddTransactionSheet({ isOpen, onClose, transaction = nul
       const before = takeSaveSnapshot();
       await saveTransaction(parsedAmount);
       notifyThresholdsCrossed(before, takeSaveSnapshot(), accounts);
-      Snackbar.show({ text: transaction ? 'Transaction updated' : 'Transaction saved', duration: Snackbar.LENGTH_SHORT });
+      showToast(transaction ? 'Transaction updated' : 'Transaction saved');
       setAmount('');
       setNote('');
       setSplitInputs({});

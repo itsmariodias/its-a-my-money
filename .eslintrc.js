@@ -11,5 +11,11 @@ module.exports = {
   ignorePatterns: ['dist/', 'android/', 'ios/'],
   rules: {
     'no-restricted-syntax': ['error', HAND_WRITTEN_DATE_LOGIC],
+    'no-restricted-imports': ['error', {
+      paths: [{ name: 'react-native-snackbar', message: 'Use showToast from shared/toast.ts, so every message keeps the same style.' }],
+    }],
   },
+  overrides: [
+    { files: ['shared/toast.ts'], rules: { 'no-restricted-imports': 'off' } },
+  ],
 };

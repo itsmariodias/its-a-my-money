@@ -24,7 +24,7 @@ import { useTransfersStore } from '@/features/transfers/useTransfersStore';
 import { notifyThresholdsCrossed, takeSaveSnapshot } from '@/features/transactions/postSaveAlerts';
 import { useSettingsStore } from '@/features/settings/useSettingsStore';
 import { useUIStore } from '@/shared/store/useUIStore';
-import { Snackbar } from 'react-native-snackbar';
+import { showToast } from '@/shared/toast';
 import { getCurrencySymbol } from '@/constants/currencies';
 import type { Account } from '@/types';
 import { useAppTheme } from '@/shared/components/useAppTheme';
@@ -138,7 +138,7 @@ export default function TransferSheet({ isOpen, onClose, transfer = null, onDele
       const before = takeSaveSnapshot();
       await saveTransfer(parsed[0], parsed[1]);
       notifyThresholdsCrossed(before, takeSaveSnapshot(), accounts);
-      Snackbar.show({ text: transfer ? 'Transfer updated' : 'Transfer saved', duration: Snackbar.LENGTH_SHORT });
+      showToast(transfer ? 'Transfer updated' : 'Transfer saved');
       triggerCloseRef.current();
     } catch {
       setErrorModal('Failed to save transfer.');
@@ -154,7 +154,7 @@ export default function TransferSheet({ isOpen, onClose, transfer = null, onDele
       const before = takeSaveSnapshot();
       await saveTransfer(parsed[0], parsed[1]);
       notifyThresholdsCrossed(before, takeSaveSnapshot(), accounts);
-      Snackbar.show({ text: transfer ? 'Transfer updated' : 'Transfer saved', duration: Snackbar.LENGTH_SHORT });
+      showToast(transfer ? 'Transfer updated' : 'Transfer saved');
       setAmount('');
       setToAmount('');
       setNote('');

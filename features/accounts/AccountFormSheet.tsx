@@ -17,7 +17,7 @@ import { Text } from '@/shared/components/Themed';
 import InfoModal from '@/shared/components/InfoModal';
 import { useAccountsDb } from '@/db';
 import { useAccountsStore } from '@/features/accounts/useAccountsStore';
-import { Snackbar } from 'react-native-snackbar';
+import { showToast } from '@/shared/toast';
 import { useSettingsStore } from '@/features/settings/useSettingsStore';
 import { getCurrencyByCode, getCurrencySymbol } from '@/constants/currencies';
 import CurrencyPicker from '@/shared/components/CurrencyPicker';
@@ -118,7 +118,7 @@ export default function AccountFormSheet({ isOpen, account, onClose, onDelete, d
       }
       const updated = await accountsDb.getAll();
       setAccounts(updated);
-      Snackbar.show({ text: account ? 'Account updated' : 'Account created', duration: Snackbar.LENGTH_SHORT });
+      showToast(account ? 'Account updated' : 'Account created');
       onClose();
     } catch {
       setErrorModal('Failed to save account.');

@@ -65,7 +65,6 @@ tags:
 - assertVisible:
     id: dashboard-expenses
     text: \$30\.00
-- runFlow: ../subflows/wait-for-snackbar.yaml
 - tapOn:
     id: tab-transactions
 - assertVisible: Cash · Groceries
@@ -88,7 +87,8 @@ tags:
 - assertVisible: Delete Transaction\?
 - tapOn: Delete
 - assertNotVisible: Food, -\$4\.50, 17/06/2026
-- runFlow: ../subflows/wait-for-snackbar.yaml
+# The tabs take taps while the message is showing (#66).
+- assertVisible: Transaction deleted
 
 - tapOn:
     id: tab-dashboard

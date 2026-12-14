@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Snackbar } from 'react-native-snackbar';
+import { showToast } from '@/shared/toast';
 import {
   Modal,
   Platform,
@@ -262,7 +262,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
     } catch { /* ignore */ }
     setDeletingCat(null);
     removeCategory(deletingCat.id);
-    Snackbar.show({ text: 'Category deleted', duration: Snackbar.LENGTH_SHORT });
+    showToast('Category deleted');
   };
 
   const handleExport = async () => {

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Snackbar } from 'react-native-snackbar';
+import { showToast } from '@/shared/toast';
 import {
   Animated,
   Dimensions,
@@ -346,7 +346,7 @@ export default function AccountsScreen() {
     setTransactions(txns);
     setTransfers(tfrs);
     await reloadGoals();
-    Snackbar.show({ text: 'Account deleted', duration: Snackbar.LENGTH_SHORT });
+    showToast('Account deleted');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deletingAccount]);
 

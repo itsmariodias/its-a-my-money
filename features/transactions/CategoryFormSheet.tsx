@@ -17,7 +17,7 @@ import { Text } from '@/shared/components/Themed';
 import InfoModal from '@/shared/components/InfoModal';
 import { useCategoriesDb } from '@/db';
 import { useCategoriesStore } from '@/features/transactions/useCategoriesStore';
-import { Snackbar } from 'react-native-snackbar';
+import { showToast } from '@/shared/toast';
 import { useAppTheme } from '@/shared/components/useAppTheme';
 import { sheetStyles } from '@/constants/sheetStyles';
 import ColorPicker, { PRESET_COLORS } from '@/shared/components/ColorPicker';
@@ -83,7 +83,7 @@ export default function CategoryFormSheet({ isOpen, category, defaultType = 'exp
       }
       // DB first, then the store — every screen showing categories reads from it.
       upsertCategory(saved);
-      Snackbar.show({ text: category ? 'Category updated' : 'Category created', duration: Snackbar.LENGTH_SHORT });
+      showToast(category ? 'Category updated' : 'Category created');
       onSaved?.(saved);
       onClose();
     } catch {

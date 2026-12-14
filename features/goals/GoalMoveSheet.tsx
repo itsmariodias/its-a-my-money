@@ -12,7 +12,7 @@ import {
   View,
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-import { Snackbar } from 'react-native-snackbar';
+import { showToast } from '@/shared/toast';
 import InfoModal from '@/shared/components/InfoModal';
 import { Text } from '@/shared/components/Themed';
 import DatePickerField from '@/shared/components/DatePickerField';
@@ -88,7 +88,7 @@ export default function GoalMoveSheet({ isOpen, onClose, goal, initialDirection 
       const currGoals = await goalsDb.getAll();
       setGoals(currGoals);
       notifyGoalsReached(prevGoals, currGoals);
-      Snackbar.show({ text: direction === 'add' ? 'Added to goal' : 'Released from goal', duration: Snackbar.LENGTH_SHORT });
+      showToast(direction === 'add' ? 'Added to goal' : 'Released from goal');
       triggerCloseRef.current();
     } catch {
       setErrorModal('Failed to move money.');

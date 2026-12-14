@@ -18,7 +18,7 @@ import {
     View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Snackbar } from 'react-native-snackbar';
+import { showToast } from '@/shared/toast';
 import { todayString } from '@/shared/dates';
 import RecurringFormSheet from './RecurringFormSheet';
 import { getRecurringItemCurrency } from './recurringUtils';
@@ -97,7 +97,7 @@ export default function RecurringListScreen({ isOpen, onClose }: Props) {
       }
       await recurringDb.remove(deletingItem.id);
       removeRecurring(deletingItem.id);
-      Snackbar.show({ text: 'Recurring deleted', duration: Snackbar.LENGTH_SHORT });
+      showToast('Recurring deleted');
     } catch {
       setErrorModal('Failed to delete recurring.');
     } finally {

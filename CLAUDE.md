@@ -298,6 +298,7 @@ shared/                               # Cross-feature reusable code
   periodUtils.ts                      # PeriodMode, getDateRange, navigatePeriod (month/year land on the last day of the month; today when stepping into the current period), isCurrentPeriod, periodNavLabel, shortPeriodLabel
   periodUtils.test.ts
   saveToExportFolder.ts               # Android: writes an export into the remembered SAF folder (Export Data + Export Statement)
+  toast.ts                            # showToast() — every confirmation message ("Transaction saved"), styled in one place
   saveToExportFolder.test.ts
   store/
     useUIStore.ts                     # UI state (open sheets, selected account filter)
@@ -309,6 +310,7 @@ constants/
   theme.ts                            # getColors(), ACCENT_COLORS, sheetErrorText
   theme.test.ts
   sheetStyles.ts                      # Shared bottom sheet + date picker styles
+  layout.ts                           # TAB_BAR_HEIGHT (shared by the tab bar and showToast)
   google.ts                           # Google OAuth client IDs (read from Expo constants)
 
 db/
@@ -389,6 +391,7 @@ Current shared components:
 - **`IconPicker`** — full-screen search over every Material icon, plus the FontAwesome 6 brands (stored as `fa6:<name>`) when `includeBrands` is set. An empty search lists every icon. It is a list of rows showing each icon with its family-prefixed name (`iconDisplayName`: `mi:local-grocery-store`, `fa6:cc-visa`; the `mi:` is display only, Material names are stored bare, and a typed prefix is ignored by the search), not a grid, and the list mounts only after the modal's `onShow`: a Modal renders its contents before appearing, and a 60-tile grid mounted with it held the modal back ~2 s. Icons are still stored as plain names, so nothing changes for backup/restore.
   - The names come from the fonts' own JSON lists in `@expo/vector-icons` (`MaterialIcons.json`, `FontAwesome6Free_meta.json`), imported directly so `shared/icons.ts` loads in the jest tests. Material Icons has a few names for some glyphs (`card-giftcard` / `redeem`), so a search can show the same icon twice; that was judged fine in a search, unlike in the old fixed grid.
 - **`Themed`** — theme-aware `Text` and `View` wrappers.
+- **`showToast(text)`** (`shared/toast.ts`) — the short confirmation after a save or delete. It wraps `react-native-snackbar`, which is native and so shows above sheets and the full-screen lists (all React Native `Modal`s, where a JS view at the root would be hidden). It's accent-coloured, with black or white text by `isLightColor`, and sits above the tab bar so the tabs keep taking taps. Lint rejects importing `react-native-snackbar` anywhere else.
 
 ### State Management
 Zustand stores hold in-memory app state derived from the DB. DB writes always happen first, then stores are updated. Stores are not persisted — they are populated from SQLite on startup.
