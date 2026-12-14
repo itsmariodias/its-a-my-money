@@ -1,8 +1,9 @@
-# Captures the main screens for the visual comparison in Argos (see .github/workflows/e2e.yml).
-# Sheets are opened on existing items: a new item focuses its first field, and the blinking cursor
-# would make the images differ from run to run.
+# Captures the main screens in the light theme for the visual comparison in Argos (see
+# .github/workflows/e2e.yml). screens-dark.yaml takes the dark ones in a parallel job, and Argos
+# combines the two. Sheets are opened on existing items: a new item focuses its first field, and
+# the blinking cursor would make the images differ from run to run.
 appId: com.itsmariodias.itsamymoney
-name: screens
+name: screens-light
 tags:
   - screenshots
 ---
@@ -49,7 +50,7 @@ tags:
     file: ../subflows/capture.yaml
     env:
       NAME: transaction-sheet
-# Saving it unchanged shows the confirmation above the tab bar without changing any figure.
+# Saving it unchanged shows the confirmation at the top without changing any figure.
 - tapOn: Save Changes
 - runFlow:
     file: ../subflows/capture-toast.yaml
@@ -154,41 +155,3 @@ tags:
     env:
       NAME: statement-sheet
 - back
-
-- scrollUntilVisible:
-    element:
-      id: settings-theme
-    direction: UP
-- tapOn:
-    id: settings-theme
-- tapOn: Starry Blue
-- launchApp
-- assertVisible:
-    id: dashboard-balance
-- runFlow:
-    file: ../subflows/capture.yaml
-    env:
-      NAME: dark-dashboard
-- tapOn:
-    id: tab-transactions
-- runFlow:
-    file: ../subflows/capture.yaml
-    env:
-      NAME: dark-transactions
-- tapOn: Books, -\$20\.20, .*
-- assertVisible: Edit Transaction
-- runFlow:
-    file: ../subflows/capture.yaml
-    env:
-      NAME: dark-transaction-sheet
-- tapOn: Save Changes
-- runFlow:
-    file: ../subflows/capture-toast.yaml
-    env:
-      NAME: dark-toast
-      TEXT: Transaction updated
-- tapOn: Settings
-- runFlow:
-    file: ../subflows/capture.yaml
-    env:
-      NAME: dark-settings

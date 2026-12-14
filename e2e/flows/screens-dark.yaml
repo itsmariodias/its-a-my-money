@@ -1,0 +1,51 @@
+# Captures the main screens in the dark Starry Blue theme for the visual comparison in Argos. The
+# light ones are in screens-light.yaml, which runs in a parallel job.
+appId: com.itsmariodias.itsamymoney
+name: screens-dark
+tags:
+  - screenshots
+---
+- runFlow: ../subflows/open-new-install.yaml
+- runFlow: ../subflows/import-baseline.yaml
+# Settings keeps its scroll position until the app restarts, and the import scrolled it.
+- launchApp
+- assertVisible:
+    id: dashboard-balance
+
+- tapOn: Settings
+- scrollUntilVisible:
+    element:
+      id: settings-theme
+- tapOn:
+    id: settings-theme
+- tapOn: Starry Blue
+- launchApp
+- assertVisible:
+    id: dashboard-balance
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: dark-dashboard
+- tapOn:
+    id: tab-transactions
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: dark-transactions
+- tapOn: Books, -\$20\.20, .*
+- assertVisible: Edit Transaction
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: dark-transaction-sheet
+- tapOn: Save Changes
+- runFlow:
+    file: ../subflows/capture-toast.yaml
+    env:
+      NAME: dark-toast
+      TEXT: Transaction updated
+- tapOn: Settings
+- runFlow:
+    file: ../subflows/capture.yaml
+    env:
+      NAME: dark-settings
