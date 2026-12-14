@@ -1,4 +1,4 @@
-import { useSettingsStore } from './useSettingsStore';
+import { DEFAULT_PREFERENCES, useSettingsStore } from './useSettingsStore';
 
 describe('useSettingsStore', () => {
   beforeEach(() => {
@@ -48,5 +48,21 @@ describe('useSettingsStore', () => {
     useSettingsStore.getState().setDateFormat('MMM DD, YYYY');
     // Then dateFormat should match
     expect(useSettingsStore.getState().dateFormat).toBe('MMM DD, YYYY');
+  });
+
+  it('should put every preference back to its default on resetPreferences', () => {
+    // Given a store where every preference has been changed
+    const s = useSettingsStore.getState();
+    s.setCurrency('EUR');
+    s.setAccentColor('#ef4444');
+    s.setNumberFormat('de-DE');
+    s.setDateFormat('MMM DD, YYYY');
+    s.setBiometricLock(true);
+    s.setShowPctChange(false);
+    s.setThemeId('oled');
+    // When resetPreferences is called
+    useSettingsStore.getState().resetPreferences();
+    // Then each one matches the defaults a new install starts with
+    expect(useSettingsStore.getState()).toMatchObject(DEFAULT_PREFERENCES);
   });
 });

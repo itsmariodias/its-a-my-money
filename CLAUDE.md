@@ -518,9 +518,9 @@ Both manual JSON export/import and Google Drive backup share one code path. When
 **When you add a new user-preference settings key** (e.g., `date_format`):
 1. **`features/settings/exportData.ts`** — read the key alongside the others, add to `ExportJson.settings`
 2. **`db/index.ts`** — extend the `ExportData.settings` shape with the optional field
-3. **`features/settings/SettingsScreen.tsx` `doImport`** — restore via `settingsDb.set(...)` + Zustand setter; also reset to default in `handleReset`
+3. **`features/settings/SettingsScreen.tsx` `doImport`** — restore via `settingsDb.set(...)` + Zustand setter. This is the only place an import writes preferences, and only when "Restore preferences" is ticked: `importAll` never touches the `settings` table
 4. **`app/_layout.tsx`** — load the key on boot
-5. **`features/settings/useSettingsStore.ts`** — add field + setter
+5. **`features/settings/useSettingsStore.ts`** — add field + setter, its default in `DEFAULT_PREFERENCES`, and its key in `PREFERENCE_KEYS` (Reset All Data deletes those rows; a missing row reads as the default)
 6. **Tests** — update `exportData.test.ts` for the new key
 
 **When you add a value to a union type** (a recurring frequency, a budget period): add it to the runtime array in `types/index.ts` — `RECURRING_FREQUENCIES`, `BUDGET_PERIODS` — never to a hand-written union. The types derive from those arrays and `features/settings/validation.ts` checks against the same arrays, so the two cannot drift. This is not theoretical: `'quarterly'` was added to the schema, the type, the form and the list screen but not to the validator, and every backup containing a quarterly recurring entry was rejected as corrupt — manual import and Google Drive restore alike.
