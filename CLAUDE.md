@@ -69,7 +69,7 @@ pnpm lint
 # Type-check
 pnpm typecheck
 
-# Run the E2E flows on the connected Android emulator (wipes the app's data there)
+# Run the E2E flows on the connected Android emulators (wipes the app's data there)
 pnpm e2e path/to/app-release.apk
 ```
 
@@ -144,7 +144,7 @@ shared/store/useUIStore.test.ts
 `e2e/` holds Maestro flows that drive a release APK on an Android emulator. They cover what Jest cannot: real SQLite, import/export through the system file picker, and restarts.
 
 - **Build the APK first**: `npx expo prebuild --platform android --clean`, then `./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a` in `android/` with JDK 17 (`x86_64` on Intel and in CI).
-- **Emulator only**: `e2e/run.sh` refuses real devices because it uninstalls the app. The emulator needs a `google_apis` image: the script uses root to set the clock to 17 June 2026, so date-based figures never change.
+- **Emulator only**: `e2e/run.sh` refuses real devices because it uninstalls the app. With several emulators connected it splits the flows between them; start each with `emulator -avd <name> -read-only`. Two work on a 16 GB Mac (the 7 flows took 8 min against 12 on one); with three, flows timed out. The emulator needs a `google_apis` image: the script uses root to set the clock to 17 June 2026, so date-based figures never change.
 - **Each flow is a user journey** (`e2e/flows/`) that starts from `subflows/open-new-install.yaml`, sets up its own data and asserts the correct behaviour, even where a known bug makes it fail. Flows run in parallel on separate emulators in CI, so one must never rely on another having run. Don't write flows for single bugs. Steps used by several flows go in `e2e/subflows/`.
 - **`e2e/data/baseline.json`** is the made-up backup the flows import. Work out expected totals from the file, not from the app's screen.
 - **Finding elements**: use visible text where it is unique, and a kebab-case `testID` (`transaction-amount`, `settings-import-data`) for inputs, amounts and repeated text. `AccountCardPicker` and `DatePickerField` require one. Keep existing IDs when moving or restyling a component.
@@ -303,6 +303,7 @@ shared/                               # Cross-feature reusable code
   toast.ts                            # showToast(), showToastAfterSheetCloses() — every confirmation message ("Transaction saved")
   saveToExportFolder.test.ts
   store/
+    useReloadStores.ts                # Re-reads every list store from SQLite, for changes no tab focus picks up
     useUIStore.ts                     # UI state (open sheets, selected account filter)
     useUIStore.test.ts
 
@@ -401,6 +402,8 @@ Current shared components:
 ### State Management
 Zustand stores hold in-memory app state derived from the DB. DB writes always happen first, then stores are updated. Stores are not persisted — they are populated from SQLite on startup.
 
+**The tabs only reload when they regain focus**, which closing the Settings overlay or resuming the app does not do. A write made from Settings that changes what other rows show (import, reset, category edit or delete, recurring save or delete) and recurring catch-up must call `useReloadStores()` afterwards.
+
 Every entity has a store: `useAccountsStore`, `useTransactionsStore`, `useTransfersStore`, `useRecurringStore`, `useBudgetsStore`, `useGoalsStore`, `useCategoriesStore`.
 
 **Categories** (`features/transactions/useCategoriesStore.ts`) hold every category of both types in one list, kept in DB order (grouped by type, alphabetical within a type). Filter with the exported `categoriesOfType(categories, type)` helper, memoised — never subscribe with a selector that builds a new array, which re-renders on every store read. The store is filled once in `app/(tabs)/_layout.tsx` for the whole tab shell; `CategoryFormSheet` writes the DB and then calls `upsertCategory`, so every sheet and the settings list update together. Screens showing categories must **not** load their own copy — that is what left the Settings list stale until an app restart.
@@ -410,10 +413,11 @@ User preferences are persisted in SQLite (`settings` table, key-value) and read 
 
 **The settings overlay stays mounted.** `app/(tabs)/_layout.tsx` keeps `<SettingsScreen isVisible={settingsOpen} />` rendered at all times and only slides it with a `translateX` transform. A `useEffect` with `[]` deps there runs **once per app launch**, not once per open — which is what left the category list stale before categories moved into a store. Anything in Settings that reads the DB directly rather than through a store must depend on `isVisible`.
 
+- **Typed amounts** — read them with `parseAmount()` in `constants/currencies.ts`, never `parseFloat`, which saved "12,50" as 12.
 - **Currency** — ISO code (e.g. `USD`). The global setting is the default for new accounts and budgets; actual money is displayed in each account's own currency. `formatAmount()` in `constants/currencies.ts` handles symbol + formatting.
 - **Accent color** — hex string stored as `accent_color`. All screens read it from the store; never hardcode `#2f95dc`.
 - **Number format** — locale string (`en-US`, `de-DE`, `fr-FR`, `en-IN`, `plain`). Pass as 4th arg to `formatAmount()`.
-- **Biometric lock** — boolean. When enabled, locks the app after 3+ seconds in background. Uses `expo-local-authentication`. The 3-second threshold prevents lock during brief external activities (Google Sign-In, share sheets).
+- **Biometric lock** — boolean. When enabled, locks the app after 3+ seconds in background. Uses `expo-local-authentication`. The 3-second threshold prevents lock during brief external activities (Google Sign-In, share sheets). A device with no screen lock is never locked, since nothing could unlock it. Turning the lock on or off asks for authentication first.
 - **Show P&L Stats** — boolean (`show_pct_change`). When enabled, shows percentage change vs. previous period on each account card and the total balance card in the Accounts tab. Defaults to `true`.
 - **Cloud Backup** — Google Drive backup settings (see below).
 - **Budgets** — per-category spending limits (see below).
@@ -511,6 +515,8 @@ Backup settings stored in SQLite: `google_drive_enabled`, `google_email`, `googl
 ### Backup/Restore contract
 
 Both manual JSON export/import and Google Drive backup share one code path. Whenever the schema or settings keys change, the round-trip must be updated in lockstep or restoring a backup will silently drop data (or reject the file).
+
+**Categories are merged on import, not replaced**: one with the same type and name takes the backup's icon and colour, and categories the backup lacks are kept.
 
 **When you add a new SQLite table** (the `goals` table in migration 015 and `goal_allocations` in 016 are worked examples — follow what they touch, including the `goalIdMap` remap in `importAll`):
 1. **`features/settings/exportData.ts`** — add a `SELECT` for the table and a new field on `ExportJson`

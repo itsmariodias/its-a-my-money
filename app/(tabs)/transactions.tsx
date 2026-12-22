@@ -756,7 +756,7 @@ export default function TransactionsScreen() {
   // Reset category filter when the period/account context changes
   useEffect(() => {
     setSelectedCategoryIds([]);
-  }, [filteredTx]);
+  }, [selectedId, dateRange]);
 
   // Unique categories present in the current filtered set (+ Transfers chip if applicable)
   const availableCategories = useMemo<CategoryInfo[]>(() => {
@@ -784,6 +784,11 @@ export default function TransactionsScreen() {
     }
     return result;
   }, [filteredTx, transfers, selectedId, dateRange]);
+
+  // An edit or delete can remove the last row of a selected category, and with it the chip.
+  useEffect(() => {
+    setSelectedCategoryIds((ids) => ids.filter((id) => availableCategories.some((c) => c.id === id)));
+  }, [availableCategories]);
 
   const categoryFilteredTx = useMemo(
     () =>

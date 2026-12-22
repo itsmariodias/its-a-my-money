@@ -21,15 +21,12 @@ import { Text } from '@/shared/components/Themed';
 import DeleteModal from '@/shared/components/DeleteModal';
 import InfoModal from '@/shared/components/InfoModal';
 import OperationLockModal from '@/shared/components/OperationLockModal';
-import { useCategoriesDb, useSettingsDb, useTransactionsDb, useAccountsDb, useResetDb, useTransfersDb, useImportDb, useRecurringDb, useBudgetsDb, useGoalsDb } from '@/db';
+import { useCategoriesDb, useSettingsDb, useTransactionsDb, useResetDb, useImportDb, useRecurringDb, useBudgetsDb } from '@/db';
 import { useBudgetsStore } from '@/features/budgets/useBudgetsStore';
-import { useGoalsStore } from '@/features/goals/useGoalsStore';
+import { useRecurringStore } from '@/features/recurring/useRecurringStore';
 import { categoriesOfType, useCategoriesStore } from '@/features/transactions/useCategoriesStore';
 import type { ExportData } from '@/db';
 import { useSettingsStore } from '@/features/settings/useSettingsStore';
-import { useAccountsStore } from '@/features/accounts/useAccountsStore';
-import { useTransactionsStore } from '@/features/transactions/useTransactionsStore';
-import { useTransfersStore } from '@/features/transfers/useTransfersStore';
 import CategoryFormSheet from '@/features/transactions/CategoryFormSheet';
 import { NUMBER_FORMATS, getCurrencyByCode } from '@/constants/currencies';
 import { DATE_FORMATS, type DateFormatId, isValidDateFormat } from '@/constants/dateFormats';
@@ -49,6 +46,7 @@ import BudgetsListScreen from '@/features/budgets/BudgetsListScreen';
 import GoalsListScreen from '@/features/goals/GoalsListScreen';
 import StatementSheet from '@/features/statements/StatementSheet';
 import { useUIStore } from '@/shared/store/useUIStore';
+import { useReloadStores } from '@/shared/store/useReloadStores';
 import { todayString } from '@/shared/dates';
 import AppIcon from '@/assets/images/icon.svg';
 
@@ -86,13 +84,22 @@ function DeleteCategoryModal({
   onCancel: () => void; onConfirm: () => void;
 }) {
   const { inputBg, textColor, borderColor } = useAppTheme();
+  const budgets = useBudgetsStore((s) => s.budgets);
+  const recurringTransactions = useRecurringStore((s) => s.recurringTransactions);
+  const budgetCount = budgets.filter((b) => b.category_id === category?.id).length;
+  const recurringCount = recurringTransactions.filter((r) => r.category_id === category?.id).length;
+  const linked = [
+    txCount > 0 && `${txCount} transaction${txCount !== 1 ? 's' : ''}`,
+    budgetCount > 0 && `${budgetCount} budget${budgetCount !== 1 ? 's' : ''}`,
+    recurringCount > 0 && `${recurringCount} recurring item${recurringCount !== 1 ? 's' : ''}`,
+  ].filter(Boolean);
   return (
     <DeleteModal
       visible={!!category}
       title="Delete Category?"
       message={
-        txCount > 0
-          ? `This will also permanently delete ${txCount} transaction${txCount !== 1 ? 's' : ''} linked to this category.`
+        linked.length > 0
+          ? `This will also permanently delete ${linked.join(', ')} linked to this category.`
           : 'This category will be permanently removed.'
       }
       onCancel={onCancel}
@@ -125,15 +132,11 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
   const settingsDb = useSettingsDb();
   const categoriesDb = useCategoriesDb();
   const transactionsDb = useTransactionsDb();
-  const accountsDb = useAccountsDb();
   const resetDb = useResetDb();
-  const transfersDb = useTransfersDb();
   const importDb = useImportDb();
   const recurringDb = useRecurringDb();
   const budgetsDb = useBudgetsDb();
-  const goalsDb = useGoalsDb();
-  const setBudgets = useBudgetsStore((s) => s.setBudgets);
-  const setGoals = useGoalsStore((s) => s.setGoals);
+  const reloadStores = useReloadStores();
   const setCategories = useCategoriesStore((s) => s.setCategories);
   const removeCategory = useCategoriesStore((s) => s.removeCategory);
 
@@ -152,9 +155,6 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
   const showPctChange = useSettingsStore((s) => s.showPctChange);
   const setShowPctChange = useSettingsStore((s) => s.setShowPctChange);
   const resetPreferences = useSettingsStore((s) => s.resetPreferences);
-  const setAccounts = useAccountsStore((s) => s.setAccounts);
-  const setTransactions = useTransactionsStore((s) => s.setTransactions);
-  const setTransfers = useTransfersStore((s) => s.setTransfers);
 
   const [resetModalOpen, setResetModalOpen] = useState(false);
   const [importConfirmData, setImportConfirmData] = useState<ExportData | null>(null);
@@ -230,7 +230,14 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
         setInfoModal({ icon: 'fingerprint', iconColor: '#FFC107', title: 'Not Set Up', message: 'No biometrics enrolled on this device. Set up fingerprint or face recognition in your device settings first.' });
         return;
       }
-      const result = await LocalAuthentication.authenticateAsync({ promptMessage: 'Verify to enable biometric lock', disableDeviceFallback: false });
+    }
+    // Turning the lock off needs the owner too. With no screen lock there is nothing to ask for.
+    const securityLevel = await LocalAuthentication.getEnrolledLevelAsync();
+    if (securityLevel !== LocalAuthentication.SecurityLevel.NONE) {
+      const result = await LocalAuthentication.authenticateAsync({
+        promptMessage: `Verify to ${biometricLock ? 'disable' : 'enable'} biometric lock`,
+        disableDeviceFallback: false,
+      });
       if (!result.success) return;
     }
     const newValue = !biometricLock;
@@ -257,10 +264,12 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
       await transactionsDb.removeByCategory(deletingCat.id);
       await budgetsDb.removeByCategory(deletingCat.id);
       await categoriesDb.remove(deletingCat.id);
-      setBudgets(await budgetsDb.getAll());
-      // Goals are not tied to categories, but their splits from the deleted transactions are gone.
-      setGoals(await goalsDb.getAll());
-    } catch { /* ignore */ }
+      await reloadStores();
+    } catch {
+      setDeletingCat(null);
+      setInfoModal({ icon: 'error', iconColor: '#F44336', title: 'Error', message: 'Failed to delete category.' });
+      return;
+    }
     setDeletingCat(null);
     removeCategory(deletingCat.id);
     showToast('Category deleted');
@@ -368,18 +377,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
       await importDb.importAll(data);
       // The import gives accounts new ids, which may match the filter's by chance.
       useUIStore.getState().setSelectedAccountId(null);
-      const [accs, txns, trfs, bdgs, gls] = await Promise.all([
-        accountsDb.getAll(),
-        transactionsDb.getAll(),
-        transfersDb.getAll(),
-        budgetsDb.getAll(),
-        goalsDb.getAll(),
-      ]);
-      setAccounts(accs);
-      setTransactions(txns);
-      setTransfers(trfs);
-      setBudgets(bdgs);
-      setGoals(gls);
+      await reloadStores();
       if (importRestoreSettings && data.settings) {
         if (data.settings.currency) { await settingsDb.set('currency', data.settings.currency); setCurrency(data.settings.currency); }
         if (data.settings.accent_color) { await settingsDb.set('accent_color', data.settings.accent_color); setAccentColor(data.settings.accent_color); }
@@ -404,12 +402,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
     try {
       await resetDb.resetAll();
       useUIStore.getState().setSelectedAccountId(null);
-      const [accs, txns, trfs] = await Promise.all([accountsDb.getAll(), transactionsDb.getAll(), transfersDb.getAll()]);
-      setAccounts(accs);
-      setTransactions(txns);
-      setTransfers(trfs);
-      setBudgets([]);
-      setGoals([]);
+      await reloadStores();
       resetPreferences();
       await loadCategories();
       setInfoModal({ icon: 'check-circle', iconColor: '#4CAF50', title: 'Reset Successful', message: 'All data has been cleared and the app restored to its default state.' });
@@ -439,7 +432,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
 
           <View style={[styles.rowDivider, { backgroundColor: borderColor }]} />
 
-          <TouchableOpacity testID="settings-accent-color" style={styles.row} onPress={() => { if (!isMarioTheme) { setAccentOpen((v) => !v); setFormatOpen(false); setThemeOpen(false); } }} activeOpacity={isMarioTheme ? 1 : 0.7}>
+          <TouchableOpacity testID="settings-accent-color" style={styles.row} onPress={() => { if (!isMarioTheme) { setAccentOpen((v) => !v); setFormatOpen(false); setThemeOpen(false); setDateFormatOpen(false); } }} activeOpacity={isMarioTheme ? 1 : 0.7}>
             <View style={[styles.rowIcon, { backgroundColor: accentColor + '20' }]}>
               <MaterialIcons name="palette" size={20} color={accentColor} />
             </View>
@@ -467,7 +460,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
 
           <View style={[styles.rowDivider, { backgroundColor: borderColor }]} />
 
-          <TouchableOpacity testID="settings-theme" style={styles.row} onPress={() => { setThemeOpen((v) => !v); setAccentOpen(false); setFormatOpen(false); }} activeOpacity={0.7}>
+          <TouchableOpacity testID="settings-theme" style={styles.row} onPress={() => { setThemeOpen((v) => !v); setAccentOpen(false); setFormatOpen(false); setDateFormatOpen(false); }} activeOpacity={0.7}>
             <View style={[styles.rowIcon, { backgroundColor: accentColor + '20' }]}>
               <MaterialIcons name="brightness-medium" size={20} color={accentColor} />
             </View>
@@ -532,7 +525,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
 
           <View style={[styles.rowDivider, { backgroundColor: borderColor }]} />
 
-          <TouchableOpacity testID="settings-number-format" style={styles.row} onPress={() => { setFormatOpen((v) => !v); setAccentOpen(false); setThemeOpen(false); }} activeOpacity={0.7}>
+          <TouchableOpacity testID="settings-number-format" style={styles.row} onPress={() => { setFormatOpen((v) => !v); setAccentOpen(false); setThemeOpen(false); setDateFormatOpen(false); }} activeOpacity={0.7}>
             <View style={[styles.rowIcon, { backgroundColor: accentColor + '20' }]}>
               <MaterialIcons name="tag" size={20} color={accentColor} />
             </View>
@@ -732,7 +725,7 @@ export default function SettingsScreen({ isVisible = true }: SettingsScreenProps
             </View>
             <Text style={[styles.modalTitle, { color: textColor }]}>Reset All Data?</Text>
             <Text style={[styles.resetWarningText, { color: subColor }]}>
-              This will permanently delete all transactions, accounts, and custom categories, and restore the app to its default state.
+              This will permanently delete all accounts, transactions, transfers, budgets, goals, recurring items and custom categories, reset your preferences, and restore the app to its default state.
             </Text>
             <View style={[styles.modalWarn, { backgroundColor: isDark ? '#2d2000' : '#fffbeb' }]}>
               <MaterialIcons name="warning" size={14} color="#FFC107" />

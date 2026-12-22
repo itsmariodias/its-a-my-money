@@ -28,6 +28,7 @@ import { useTransactionsStore } from '@/features/transactions/useTransactionsSto
 import { useTransfersStore } from '@/features/transfers/useTransfersStore';
 import { todayString } from '@/shared/dates';
 import { useSettingsStore } from '@/features/settings/useSettingsStore';
+import { useRecurringStore } from '@/features/recurring/useRecurringStore';
 import { useUIStore } from '@/shared/store/useUIStore';
 import { formatAmount } from '@/constants/currencies';
 import { useAppTheme } from '@/shared/components/useAppTheme';
@@ -46,27 +47,29 @@ interface DeleteModalProps {
   txCount: number;
   txferCount: number;
   goalCount: number;
+  recurringCount: number;
   onCancel: () => void;
   onConfirm: () => void;
 }
 
-function buildDeleteMessage(txCount: number, txferCount: number, goalCount: number): string {
+function buildDeleteMessage(txCount: number, txferCount: number, goalCount: number, recurringCount: number): string {
   const parts: string[] = [];
   if (txCount > 0) parts.push(`${txCount} transaction${txCount !== 1 ? 's' : ''} will be permanently deleted.`);
   if (goalCount > 0) parts.push(`${goalCount} goal${goalCount !== 1 ? 's' : ''} in this account will be deleted.`);
+  if (recurringCount > 0) parts.push(`${recurringCount} recurring item${recurringCount !== 1 ? 's' : ''} will be deleted.`);
   if (txferCount > 0) parts.push(`${txferCount} transfer${txferCount !== 1 ? 's' : ''} will be kept and show "Unknown" for this account.`);
-  if (parts.length === 0) return 'This account has no transactions, transfers or goals and will be permanently removed.';
+  if (parts.length === 0) return 'This account has no transactions, transfers, goals or recurring items and will be permanently removed.';
   return parts.join('\n');
 }
 
-function DeleteConfirmModal({ account, txCount, txferCount, goalCount, onCancel, onConfirm }: DeleteModalProps) {
+function DeleteConfirmModal({ account, txCount, txferCount, goalCount, recurringCount, onCancel, onConfirm }: DeleteModalProps) {
   const { inputBg, textColor, borderColor } = useAppTheme();
 
   return (
     <DeleteModal
       visible={account !== null}
       title="Delete Account?"
-      message={buildDeleteMessage(txCount, txferCount, goalCount)}
+      message={buildDeleteMessage(txCount, txferCount, goalCount, recurringCount)}
       onCancel={onCancel}
       onConfirm={onConfirm}
     >
@@ -206,6 +209,7 @@ export default function AccountsScreen() {
   const goalsDb = useGoalsDb();
   const reloadGoals = useReloadGoals();
   const goals = useGoalsStore((s) => s.goals);
+  const recurringTransactions = useRecurringStore((s) => s.recurringTransactions);
   const availableByAccount = useAvailableBalances();
   const currency = useSettingsStore((s) => s.currency);
   const numberFormat = useSettingsStore((s) => s.numberFormat);
@@ -503,6 +507,7 @@ export default function AccountsScreen() {
         txCount={deleteTxCount}
         txferCount={deleteTxferCount}
         goalCount={deleteGoalCount}
+        recurringCount={deletingAccount ? recurringTransactions.filter((r) => r.account_id === deletingAccount.id || r.to_account_id === deletingAccount.id).length : 0}
         onCancel={handleDeleteCancel}
         onConfirm={handleDeleteConfirm}
       />

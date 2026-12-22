@@ -100,6 +100,20 @@ export function formatAmount(
   return (amount < 0 ? '-' : '') + str;
 }
 
+/**
+ * Reads a typed amount, taking a comma as the decimal separator as well as a point.
+ *
+ * Args:
+ *   text: The amount as typed, such as "12.50" or "12,50".
+ *
+ * Returns:
+ *   The number, 0 for blank text, or NaN for anything else. Thousands separators give NaN,
+ *   so "1,234.50" is refused instead of being cut short.
+ */
+export function parseAmount(text: string): number {
+  return Number(text.replace(',', '.'));
+}
+
 /** Short axis label for an amount: 950 → "950", 1200 → "1.2k", 2500000 → "2.5M". No symbol. */
 export function formatCompact(amount: number): string {
   const abs = Math.abs(amount);

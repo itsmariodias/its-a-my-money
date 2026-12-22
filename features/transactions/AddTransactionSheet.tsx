@@ -31,7 +31,7 @@ import { useSettingsStore } from '@/features/settings/useSettingsStore';
 import { useUIStore } from '@/shared/store/useUIStore';
 import { showToast, showToastAfterSheetCloses } from '@/shared/toast';
 import { todayString } from '@/shared/dates';
-import { getCurrencySymbol } from '@/constants/currencies';
+import { getCurrencySymbol, parseAmount } from '@/constants/currencies';
 import { useAppTheme } from '@/shared/components/useAppTheme';
 import { sheetStyles } from '@/constants/sheetStyles';
 import type { Category, GoalAllocation, GoalSplit, TransactionWithDetails } from '@/types';
@@ -90,12 +90,12 @@ export default function AddTransactionSheet({ isOpen, onClose, transaction = nul
   const savedByGoal = useMemo(() => savedExcluding(accountGoals, priorAllocations), [accountGoals, priorAllocations]);
   const goalSplits = useMemo<GoalSplit[]>(
     () => accountGoals
-      .map((g) => ({ goal_id: g.id, amount: parseFloat(splitInputs[g.id] ?? '') || 0 }))
+      .map((g) => ({ goal_id: g.id, amount: parseAmount(splitInputs[g.id] ?? '') || 0 }))
       .filter((sp) => sp.amount > 0),
     [accountGoals, splitInputs]
   );
   const splitMode = type === 'income' ? 'reserve' : 'spend';
-  const splitErrors = validateSplits(splitMode, goalSplits, parseFloat(amount) || 0, savedByGoal);
+  const splitErrors = validateSplits(splitMode, goalSplits, parseAmount(amount) || 0, savedByGoal);
 
   const selectAccount = (id: number) => {
     setSelectedAccountId(id);
@@ -197,7 +197,7 @@ export default function AddTransactionSheet({ isOpen, onClose, transaction = nul
 
   const handleSave = useCallback(async () => {
     setAttempted(true);
-    const parsedAmount = parseFloat(amount);
+    const parsedAmount = parseAmount(amount);
     if (!parsedAmount || parsedAmount <= 0 || !selectedCategory || !selectedAccountId || hasSplitErrors(splitErrors)) return;
     try {
       const before = takeSaveSnapshot();
@@ -212,7 +212,7 @@ export default function AddTransactionSheet({ isOpen, onClose, transaction = nul
 
   const handleSaveAndContinue = useCallback(async () => {
     setAttempted(true);
-    const parsedAmount = parseFloat(amount);
+    const parsedAmount = parseAmount(amount);
     if (!parsedAmount || parsedAmount <= 0 || !selectedCategory || !selectedAccountId || hasSplitErrors(splitErrors)) return;
     try {
       const before = takeSaveSnapshot();
@@ -325,7 +325,7 @@ export default function AddTransactionSheet({ isOpen, onClose, transaction = nul
             automaticallyAdjustKeyboardInsets
           >
             {/* Amount */}
-            <View style={[styles.amountContainer, { backgroundColor: inputBg, borderColor: attempted && (!parseFloat(amount) || parseFloat(amount) <= 0) ? '#F44336' : borderColor }]}>
+            <View style={[styles.amountContainer, { backgroundColor: inputBg, borderColor: attempted && (!parseAmount(amount) || parseAmount(amount) <= 0) ? '#F44336' : borderColor }]}>
               <Text style={[styles.currencySymbol, { color: subTextColor }]}>{currencySymbol}</Text>
               <TextInput
                 style={[styles.amountInput, { color: textColor }]}
@@ -339,7 +339,7 @@ export default function AddTransactionSheet({ isOpen, onClose, transaction = nul
                 ref={focusOnOpenRef}
               />
             </View>
-            {attempted && (!parseFloat(amount) || parseFloat(amount) <= 0) && (
+            {attempted && (!parseAmount(amount) || parseAmount(amount) <= 0) && (
               <Text style={styles.errorText}>Enter a valid amount greater than 0</Text>
             )}
 

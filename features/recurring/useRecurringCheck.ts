@@ -2,10 +2,12 @@ import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import { useRecurringDb, useSettingsDb } from '@/db';
 import { todayString } from '@/shared/dates';
+import { useReloadStores } from '@/shared/store/useReloadStores';
 
 export function useRecurringCheck() {
   const settingsDb = useSettingsDb();
   const recurringDb = useRecurringDb();
+  const reloadStores = useReloadStores();
   const isRunningRef = useRef(false);
 
   useEffect(() => {
@@ -33,6 +35,7 @@ export function useRecurringCheck() {
 
       const due = await recurringDb.getDue(today);
       for (const rec of due) await recurringDb.catchUp(rec, today);
+      if (due.length > 0) await reloadStores();
 
       await settingsDb.set('last_recurring_check', today);
     } catch {

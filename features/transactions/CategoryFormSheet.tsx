@@ -18,6 +18,7 @@ import InfoModal from '@/shared/components/InfoModal';
 import { useCategoriesDb } from '@/db';
 import { useCategoriesStore } from '@/features/transactions/useCategoriesStore';
 import { showToastAfterSheetCloses } from '@/shared/toast';
+import { useReloadStores } from '@/shared/store/useReloadStores';
 import { useAppTheme } from '@/shared/components/useAppTheme';
 import { sheetStyles } from '@/constants/sheetStyles';
 import ColorPicker, { PRESET_COLORS } from '@/shared/components/ColorPicker';
@@ -43,6 +44,7 @@ const DEFAULT_ICON = 'label';
 export default function CategoryFormSheet({ isOpen, category, defaultType = 'expense', onClose, onSaved, onDelete, deleteDisabled }: Props) {
 
   const categoriesDb = useCategoriesDb();
+  const reloadStores = useReloadStores();
   const upsertCategory = useCategoriesStore((s) => s.upsertCategory);
 
   const [name, setName] = useState('');
@@ -83,6 +85,8 @@ export default function CategoryFormSheet({ isOpen, category, defaultType = 'exp
       }
       // DB first, then the store — every screen showing categories reads from it.
       upsertCategory(saved);
+      // Rows of an existing category carry its name, colour and icon from a join.
+      if (category) await reloadStores();
       showToastAfterSheetCloses(category ? 'Category updated' : 'Category created');
       onSaved?.(saved);
       onClose();

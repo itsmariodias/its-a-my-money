@@ -1,7 +1,6 @@
 import { formatAmount } from '@/constants/currencies';
 import { formatDate } from '@/constants/dateFormats';
 import { useRecurringDb, useTransactionsDb, useTransfersDb } from '@/db';
-import { useReloadGoals } from '@/features/goals/useReloadGoals';
 import { useSettingsStore } from '@/features/settings/useSettingsStore';
 import DeleteModal from '@/shared/components/DeleteModal';
 import InfoModal from '@/shared/components/InfoModal';
@@ -20,6 +19,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { showToast } from '@/shared/toast';
 import { todayString } from '@/shared/dates';
+import { useReloadStores } from '@/shared/store/useReloadStores';
 import RecurringFormSheet from './RecurringFormSheet';
 import { getRecurringItemCurrency } from './recurringUtils';
 import { useRecurringStore } from './useRecurringStore';
@@ -43,9 +43,9 @@ export default function RecurringListScreen({ isOpen, onClose }: Props) {
   const insets = useSafeAreaInsets();
   const recurringDb = useRecurringDb();
   const transactionsDb = useTransactionsDb();
-  const reloadGoals = useReloadGoals();
+  const reloadStores = useReloadStores();
   const transfersDb = useTransfersDb();
-  const { recurringTransactions, setRecurringTransactions, removeRecurring } = useRecurringStore();
+  const { recurringTransactions, setRecurringTransactions } = useRecurringStore();
   const currency = useSettingsStore((s) => s.currency);
   const numberFormat = useSettingsStore((s) => s.numberFormat);
   const dateFormat = useSettingsStore((s) => s.dateFormat);
@@ -93,11 +93,10 @@ export default function RecurringListScreen({ isOpen, onClose }: Props) {
           await transfersDb.removeByRecurring(deletingItem.id);
         } else {
           await transactionsDb.removeByRecurring(deletingItem.id);
-          await reloadGoals();
         }
       }
       await recurringDb.remove(deletingItem.id);
-      removeRecurring(deletingItem.id);
+      await reloadStores();
       showToast('Recurring deleted');
     } catch {
       setErrorModal('Failed to delete recurring.');
@@ -105,7 +104,7 @@ export default function RecurringListScreen({ isOpen, onClose }: Props) {
       setDeletingItem(null);
       setDeleteLinked(false);
     }
-  }, [deletingItem, deleteLinked, recurringDb, transactionsDb, removeRecurring, reloadGoals]);
+  }, [deletingItem, deleteLinked, recurringDb, transactionsDb, reloadStores]);
 
   const renderItem = ({ item, index }: { item: RecurringTransactionWithDetails; index: number }) => {
     const isTransfer = item.kind === 'transfer';

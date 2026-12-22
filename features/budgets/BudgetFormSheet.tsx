@@ -18,7 +18,7 @@ import { useBudgetsDb } from '@/db';
 import { categoriesOfType, useCategoriesStore } from '@/features/transactions/useCategoriesStore';
 import { existingBudget, useBudgetsStore } from './useBudgetsStore';
 import { useSettingsStore } from '@/features/settings/useSettingsStore';
-import { getCurrencyByCode, getCurrencySymbol } from '@/constants/currencies';
+import { getCurrencyByCode, getCurrencySymbol, parseAmount } from '@/constants/currencies';
 import CurrencyPicker from '@/shared/components/CurrencyPicker';
 import { useAppTheme } from '@/shared/components/useAppTheme';
 import { sheetStyles } from '@/constants/sheetStyles';
@@ -100,7 +100,7 @@ export default function BudgetFormSheet({ isOpen, onClose, budget = null, onDele
   };
 
   const validate = (): boolean => {
-    const parsed = parseFloat(amount);
+    const parsed = parseAmount(amount);
     if (!parsed || parsed <= 0) return false;
     if (!selectedCategory) return false;
     return true;
@@ -109,7 +109,7 @@ export default function BudgetFormSheet({ isOpen, onClose, budget = null, onDele
   const handleSave = useCallback(async () => {
     setAttempted(true);
     if (!validate()) return;
-    const parsed = parseFloat(amount);
+    const parsed = parseAmount(amount);
 
     try {
       if (editingId != null) {
@@ -191,7 +191,7 @@ export default function BudgetFormSheet({ isOpen, onClose, budget = null, onDele
     onPanResponderTerminate: () => snapBack(),
   })).current;
 
-  const amountInvalid = attempted && (!parseFloat(amount) || parseFloat(amount) <= 0);
+  const amountInvalid = attempted && (!parseAmount(amount) || parseAmount(amount) <= 0);
 
   return (
     <>

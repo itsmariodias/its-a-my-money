@@ -24,7 +24,7 @@ import { useAccountsStore } from '@/features/accounts/useAccountsStore';
 import { defaultAccountId, getAccountCurrency } from '@/features/accounts/currencyUtils';
 import { useSettingsStore } from '@/features/settings/useSettingsStore';
 import { useUIStore } from '@/shared/store/useUIStore';
-import { formatAmount, getCurrencySymbol } from '@/constants/currencies';
+import { formatAmount, getCurrencySymbol, parseAmount } from '@/constants/currencies';
 import { useAppTheme } from '@/shared/components/useAppTheme';
 import { sheetStyles } from '@/constants/sheetStyles';
 import { showToastAfterSheetCloses } from '@/shared/toast';
@@ -96,7 +96,7 @@ export default function GoalFormSheet({ isOpen, onClose, goal = null, onDelete }
   }, [isOpen, goal]);
 
   const validate = (): boolean => {
-    const parsed = parseFloat(amount);
+    const parsed = parseAmount(amount);
     return !!name.trim() && !!parsed && parsed > 0 && accountId != null;
   };
 
@@ -108,7 +108,7 @@ export default function GoalFormSheet({ isOpen, onClose, goal = null, onDelete }
       icon,
       color,
       account_id: accountId!,
-      target_amount: parseFloat(amount),
+      target_amount: parseAmount(amount),
       target_date: targetDate,
     };
 
@@ -197,7 +197,7 @@ export default function GoalFormSheet({ isOpen, onClose, goal = null, onDelete }
     onPanResponderTerminate: () => snapBack(),
   })).current;
 
-  const amountInvalid = attempted && (!parseFloat(amount) || parseFloat(amount) <= 0);
+  const amountInvalid = attempted && (!parseAmount(amount) || parseAmount(amount) <= 0);
   const archiveLabel = liveGoal && isActiveGoal(liveGoal) ? 'Mark as Complete' : 'Restore Goal';
   const archiveAction = liveGoal ? { label: archiveLabel, onPress: handleToggleArchived } : null;
 

@@ -19,7 +19,7 @@ import { useAccountsDb } from '@/db';
 import { useAccountsStore } from '@/features/accounts/useAccountsStore';
 import { showToastAfterSheetCloses } from '@/shared/toast';
 import { useSettingsStore } from '@/features/settings/useSettingsStore';
-import { getCurrencyByCode, getCurrencySymbol } from '@/constants/currencies';
+import { getCurrencyByCode, getCurrencySymbol, parseAmount } from '@/constants/currencies';
 import CurrencyPicker from '@/shared/components/CurrencyPicker';
 import { useAppTheme } from '@/shared/components/useAppTheme';
 import { sheetStyles } from '@/constants/sheetStyles';
@@ -89,9 +89,13 @@ export default function AccountFormSheet({ isOpen, account, onClose, onDelete, d
   const handleSave = async () => {
     setAttempted(true);
     if (!name.trim()) return;
-    const balance = parseFloat(initialBalance) || 0;
-    const parsedCurrent = currentValue.trim() === '' ? null : parseFloat(currentValue);
-    let current_value = accountType === 'investment' && parsedCurrent !== null && !isNaN(parsedCurrent)
+    const balance = parseAmount(initialBalance) || 0;
+    const parsedCurrent = currentValue.trim() === '' ? null : parseAmount(currentValue);
+    if (Number.isNaN(parseAmount(initialBalance)) || Number.isNaN(parsedCurrent)) {
+      setErrorModal('Enter amounts without thousands separators.');
+      return;
+    }
+    let current_value = accountType === 'investment' && parsedCurrent !== null
       ? parsedCurrent
       : null;
 

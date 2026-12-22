@@ -25,7 +25,7 @@ import { notifyThresholdsCrossed, takeSaveSnapshot } from '@/features/transactio
 import { useSettingsStore } from '@/features/settings/useSettingsStore';
 import { useUIStore } from '@/shared/store/useUIStore';
 import { showToast, showToastAfterSheetCloses } from '@/shared/toast';
-import { getCurrencySymbol } from '@/constants/currencies';
+import { getCurrencySymbol, parseAmount } from '@/constants/currencies';
 import type { Account } from '@/types';
 import { useAppTheme } from '@/shared/components/useAppTheme';
 import { todayString } from '@/shared/dates';
@@ -122,10 +122,10 @@ export default function TransferSheet({ isOpen, onClose, transfer = null, onDele
 
   // Returns [fromAmount, toAmountOrNull] when valid, or null otherwise.
   const parseAmounts = (): [number, number | null] | null => {
-    const parsedAmount = parseFloat(amount);
+    const parsedAmount = parseAmount(amount);
     if (!parsedAmount || parsedAmount <= 0) return null;
     if (!isCrossCurrency) return [parsedAmount, null];
-    const parsedTo = parseFloat(toAmount);
+    const parsedTo = parseAmount(toAmount);
     if (!parsedTo || parsedTo <= 0) return null;
     return [parsedAmount, parsedTo];
   };
@@ -255,7 +255,7 @@ export default function TransferSheet({ isOpen, onClose, transfer = null, onDele
             {isCrossCurrency && (
               <Text style={[styles.sectionLabel, { color: subTextColor }]}>Amount sent ({fromCurrency})</Text>
             )}
-            <View style={[styles.amountContainer, { backgroundColor: inputBg, borderColor: attempted && (!parseFloat(amount) || parseFloat(amount) <= 0) ? '#F44336' : borderColor }]}>
+            <View style={[styles.amountContainer, { backgroundColor: inputBg, borderColor: attempted && (!parseAmount(amount) || parseAmount(amount) <= 0) ? '#F44336' : borderColor }]}>
               <Text style={[styles.currencySymbol, { color: subTextColor }]}>{fromSymbol}</Text>
               <TextInput
                 style={[styles.amountInput, { color: textColor }]}
@@ -269,7 +269,7 @@ export default function TransferSheet({ isOpen, onClose, transfer = null, onDele
                 ref={focusOnOpenRef}
               />
             </View>
-            {attempted && (!parseFloat(amount) || parseFloat(amount) <= 0) && (
+            {attempted && (!parseAmount(amount) || parseAmount(amount) <= 0) && (
               <Text style={styles.errorText}>Enter a valid amount greater than 0</Text>
             )}
 
@@ -277,7 +277,7 @@ export default function TransferSheet({ isOpen, onClose, transfer = null, onDele
             {isCrossCurrency && (
               <>
                 <Text style={[styles.sectionLabel, { color: subTextColor }]}>Amount received ({toCurrency})</Text>
-                <View style={[styles.amountContainer, { backgroundColor: inputBg, borderColor: attempted && (!parseFloat(toAmount) || parseFloat(toAmount) <= 0) ? '#F44336' : borderColor }]}>
+                <View style={[styles.amountContainer, { backgroundColor: inputBg, borderColor: attempted && (!parseAmount(toAmount) || parseAmount(toAmount) <= 0) ? '#F44336' : borderColor }]}>
                   <Text style={[styles.currencySymbol, { color: subTextColor }]}>{toSymbol}</Text>
                   <TextInput
                     style={[styles.amountInput, { color: textColor }]}
@@ -290,7 +290,7 @@ export default function TransferSheet({ isOpen, onClose, transfer = null, onDele
                     returnKeyType="done"
                   />
                 </View>
-                {attempted && (!parseFloat(toAmount) || parseFloat(toAmount) <= 0) && (
+                {attempted && (!parseAmount(toAmount) || parseAmount(toAmount) <= 0) && (
                   <Text style={styles.errorText}>Enter the amount received in {toCurrency}</Text>
                 )}
               </>

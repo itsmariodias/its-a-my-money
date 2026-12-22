@@ -123,6 +123,13 @@ function RootLayoutNav() {
   useRecurringCheck();
 
   const authenticate = useCallback(async () => {
+    // With no screen lock there is nothing to authenticate with, and the app would stay locked
+    // (a backup can turn the lock on, or the screen lock can be removed later).
+    const securityLevel = await LocalAuthentication.getEnrolledLevelAsync();
+    if (securityLevel === LocalAuthentication.SecurityLevel.NONE) {
+      setIsLocked(false);
+      return;
+    }
     const result = await LocalAuthentication.authenticateAsync({
       promptMessage: "Unlock It's a My Money!",
       fallbackLabel: 'Use Passcode',

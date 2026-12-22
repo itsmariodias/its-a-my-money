@@ -487,6 +487,45 @@ describe('useRecurringDb.catchUp', () => {
   });
 });
 
+describe('useImportDb — categories', () => {
+  const db = useImportDb();
+
+  it('does not merge an expense category into an income one of the same name', async () => {
+    // Given the app has an income category called Gift
+    mockDb.getAllAsync.mockResolvedValueOnce([{ id: 3, name: 'Gift', type: 'income' }]);
+    // When a backup with an expense category called Gift is imported
+    await db.importAll({
+      version: 1,
+      categories: [{ id: 6, name: 'Gift', type: 'expense', color: '#000000', icon: 'pets', is_default: 0 }],
+      accounts: [],
+      transactions: [],
+      transfers: [],
+    });
+    // Then the expense category is added beside it
+    const inserted = mockDb.runAsync.mock.calls.filter(([sql]: [string]) => sql.startsWith('INSERT INTO categories'));
+    expect(inserted).toHaveLength(1);
+  });
+});
+
+describe('useImportDb — existing categories', () => {
+  const db = useImportDb();
+
+  it('takes the icon and colour from the backup', async () => {
+    // Given the app already has an expense category called Food
+    mockDb.getAllAsync.mockResolvedValueOnce([{ id: 3, name: 'Food', type: 'expense' }]);
+    // When a backup that styles Food differently is imported
+    await db.importAll({
+      version: 1,
+      categories: [{ id: 7, name: 'Food', type: 'expense', color: '#000000', icon: 'pets', is_default: 1 }],
+      accounts: [],
+      transactions: [],
+      transfers: [],
+    });
+    // Then the existing category is restyled, not duplicated
+    expect(mockDb.runAsync).toHaveBeenCalledWith('UPDATE categories SET color=?, icon=? WHERE id=?', '#000000', 'pets', 3);
+  });
+});
+
 describe('useImportDb — preferences', () => {
   const db = useImportDb();
 

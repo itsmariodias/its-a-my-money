@@ -21,7 +21,7 @@ import { useGoalsStore } from './useGoalsStore';
 import { useAccountsStore } from '@/features/accounts/useAccountsStore';
 import { notifyGoalsReached } from '@/features/transactions/postSaveAlerts';
 import { useSettingsStore } from '@/features/settings/useSettingsStore';
-import { formatAmount, getCurrencySymbol } from '@/constants/currencies';
+import { formatAmount, getCurrencySymbol, parseAmount } from '@/constants/currencies';
 import { useAppTheme } from '@/shared/components/useAppTheme';
 import { sheetStyles } from '@/constants/sheetStyles';
 import { todayString } from '@/shared/dates';
@@ -75,7 +75,7 @@ export default function GoalMoveSheet({ isOpen, onClose, goal, initialDirection 
 
   const available = account ? availableByAccount[account.id] ?? 0 : 0;
 
-  const parsed = parseFloat(amount) || 0;
+  const parsed = parseAmount(amount) || 0;
   const amountError = attempted && parsed <= 0 ? 'Enter a valid amount greater than 0' : null;
   const limitError = liveGoal && parsed > 0 ? moveError(direction, parsed, liveGoal.saved, available) : null;
 

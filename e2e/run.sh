@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Runs the Maestro flows against a release APK on the one connected Android emulator.
-# WIPES the app's data on that emulator.
+# Runs the Maestro flows against a release APK on the connected Android emulators, splitting the
+# flows between them when there is more than one. WIPES the app's data on those emulators.
+# Start extra instances of one AVD with: emulator -avd <name> -read-only
 #
 # Usage: e2e/run.sh <apk> [maestro test options]
 # Runs every flow in e2e/flows, or only the flow file in E2E_FLOW (e2e/flows/transfer.yaml).
@@ -20,15 +21,19 @@ apk=$1
 shift
 
 devices=$(adb devices | awk 'NR > 1 && $2 == "device" { print $1 }')
-if [[ $(grep -c . <<< "$devices") -ne 1 ]]; then
-  echo "Connect exactly one emulator. Found: ${devices:-none}" >&2
+if [[ -z $devices ]]; then
+  echo "Connect at least one emulator." >&2
   exit 1
 fi
-if [[ $(adb -s "$devices" shell getprop ro.boot.qemu | tr -d '\r') != 1 ]]; then
-  echo "$devices is not an emulator. The flows delete the app's data, so they never run on a real device." >&2
-  exit 1
-fi
-export ANDROID_SERIAL=$devices
+for device in $devices; do
+  if [[ $(adb -s "$device" shell getprop ro.boot.qemu | tr -d '\r') != 1 ]]; then
+    echo "$device is not an emulator. The flows delete the app's data, so they never run on a real device." >&2
+    exit 1
+  fi
+done
+
+for device in $devices; do
+export ANDROID_SERIAL=$device
 
 adb shell settings put global auto_time 0
 adb shell settings put global auto_time_zone 0
@@ -63,5 +68,12 @@ adb shell rm -rf "$DEVICE_FOLDER"
 adb shell mkdir -p "$DEVICE_FOLDER"
 adb push "$E2E_DIR/data/baseline.json" "$DEVICE_FOLDER/"
 adb shell content call --uri content://media --method scan_volume --arg external_primary
+done
 
-maestro --device "$ANDROID_SERIAL" test "$@" "${E2E_FLOW:-$E2E_DIR}"
+device_count=$(grep -c . <<< "$devices")
+shard_options=()
+if [[ $device_count -gt 1 ]]; then
+  shard_options=(--shard-split "$device_count")
+fi
+
+maestro --device "$(paste -sd, - <<< "$devices")" test ${shard_options[@]+"${shard_options[@]}"} "$@" "${E2E_FLOW:-$E2E_DIR}"

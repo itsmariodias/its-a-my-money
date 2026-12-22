@@ -20,14 +20,14 @@ import { useRecurringDb } from '@/db';
 import { useAccountsStore } from '@/features/accounts/useAccountsStore';
 import { defaultAccountId, defaultToAccountId, getAccountCurrency } from '@/features/accounts/currencyUtils';
 import { categoriesOfType, useCategoriesStore } from '@/features/transactions/useCategoriesStore';
-import { useRecurringStore } from './useRecurringStore';
 import { useSettingsStore } from '@/features/settings/useSettingsStore';
-import { getCurrencySymbol } from '@/constants/currencies';
+import { getCurrencySymbol, parseAmount } from '@/constants/currencies';
 import { useAppTheme } from '@/shared/components/useAppTheme';
 import { sheetStyles } from '@/constants/sheetStyles';
 import { showToastAfterSheetCloses } from '@/shared/toast';
 import type { Category, RecurringFrequency, RecurringKind, RecurringTransactionWithDetails } from '@/types';
 import { todayString } from '@/shared/dates';
+import { useReloadStores } from '@/shared/store/useReloadStores';
 import { advanceDate } from './dateUtils';
 import SheetFooter from '@/shared/components/SheetFooter';
 
@@ -51,12 +51,11 @@ interface Props {
 
 export default function RecurringFormSheet({ isOpen, onClose, recurring = null, onDelete }: Props) {
   const accounts = useAccountsStore((s) => s.accounts);
-  const addRecurring = useRecurringStore((s) => s.addRecurring);
-  const updateRecurring = useRecurringStore((s) => s.updateRecurring);
   const globalCurrency = useSettingsStore((s) => s.currency);
 
   const allCategories = useCategoriesStore((s) => s.categories);
   const recurringDb = useRecurringDb();
+  const reloadStores = useReloadStores();
 
   const [kind, setKind] = useState<RecurringKind>('transaction');
   const [type, setType] = useState<'expense' | 'income'>('expense');
@@ -133,7 +132,7 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
   // Generate all overdue entries for a recurring rule immediately after save,
   // handling the case where the app already ran its daily check earlier today.
   const validate = (): boolean => {
-    const parsedAmount = parseFloat(amount);
+    const parsedAmount = parseAmount(amount);
     if (!parsedAmount || parsedAmount <= 0) return false;
     if (!fromAccountId) return false;
     if (endDate && endDate < startDate) return false;
@@ -153,7 +152,7 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
   const handleSave = useCallback(async () => {
     setAttempted(true);
     if (!validate()) return;
-    const parsedAmount = parseFloat(amount);
+    const parsedAmount = parseAmount(amount);
 
     try {
       if (recurring) {
@@ -180,8 +179,7 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
           next_due_date: nextDueDate,
           is_active: recurring.is_active,
         });
-        const updated = await recurringDb.getById(recurring.id);
-        if (updated) updateRecurring(updated);
+        await reloadStores();
         showToastAfterSheetCloses('Recurring updated');
       } else {
         const fields = {
@@ -199,8 +197,7 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
         };
         const result = await recurringDb.insert({ ...fields, is_active: 1 });
         await recurringDb.catchUp({ ...fields, id: result.lastInsertRowId }, todayString());
-        const added = await recurringDb.getById(result.lastInsertRowId);
-        if (added) addRecurring(added);
+        await reloadStores();
         showToastAfterSheetCloses('Recurring saved');
       }
       triggerCloseRef.current();
@@ -311,7 +308,7 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
               )}
 
               {/* Amount */}
-              <View style={[styles.amountContainer, { backgroundColor: inputBg, borderColor: attempted && (!parseFloat(amount) || parseFloat(amount) <= 0) ? '#F44336' : borderColor }]}>
+              <View style={[styles.amountContainer, { backgroundColor: inputBg, borderColor: attempted && (!parseAmount(amount) || parseAmount(amount) <= 0) ? '#F44336' : borderColor }]}>
                 <Text style={[styles.currencySymbol, { color: subTextColor }]}>{currencySymbol}</Text>
                 <TextInput
                   style={[styles.amountInput, { color: textColor }]}
@@ -325,7 +322,7 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
                   ref={focusOnOpenRef}
                 />
               </View>
-              {attempted && (!parseFloat(amount) || parseFloat(amount) <= 0) && (
+              {attempted && (!parseAmount(amount) || parseAmount(amount) <= 0) && (
                 <Text style={styles.errorText}>Enter a valid amount greater than 0</Text>
               )}
 

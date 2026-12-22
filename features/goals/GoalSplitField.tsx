@@ -5,7 +5,7 @@ import { Text } from '@/shared/components/Themed';
 import AccountIcon from '@/shared/components/AccountIcon';
 import { useAppTheme } from '@/shared/components/useAppTheme';
 import { useSettingsStore } from '@/features/settings/useSettingsStore';
-import { formatAmount, getCurrencySymbol } from '@/constants/currencies';
+import { formatAmount, getCurrencySymbol, parseAmount } from '@/constants/currencies';
 import { sheetStyles } from '@/constants/sheetStyles';
 import type { GoalSplitMode, SplitErrors } from './goalUtils';
 import type { GoalWithDetails } from '@/types';
@@ -36,8 +36,8 @@ export default function GoalSplitField({ mode, goals, savedByGoal, values, onCha
   const { textColor, subColor, inputBg, borderColor } = useAppTheme();
   const numberFormat = useSettingsStore((s) => s.numberFormat);
 
-  const splitTotal = goals.reduce((sum, g) => sum + (parseFloat(values[g.id] ?? '') || 0), 0);
-  const splitCount = goals.filter((g) => (parseFloat(values[g.id] ?? '') || 0) > 0).length;
+  const splitTotal = goals.reduce((sum, g) => sum + (parseAmount(values[g.id] ?? '') || 0), 0);
+  const splitCount = goals.filter((g) => (parseAmount(values[g.id] ?? '') || 0) > 0).length;
   const hasErrors = errors.total != null || Object.keys(errors.byGoal).length > 0;
 
   const [expanded, setExpanded] = useState(false);

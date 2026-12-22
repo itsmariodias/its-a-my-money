@@ -1,4 +1,4 @@
-import { formatAmount, formatCompact, getCurrencySymbol } from '@/constants/currencies';
+import { formatAmount, formatCompact, getCurrencySymbol, parseAmount } from '@/constants/currencies';
 
 describe('formatAmount', () => {
   it('should format an expense with minus sign and currency symbol', () => {
@@ -96,5 +96,27 @@ describe('formatCompact', () => {
     expect(formatCompact(2000)).toBe('2k');
     expect(formatCompact(2_500_000)).toBe('2.5M');
     expect(formatCompact(-1500)).toBe('-1.5k');
+  });
+});
+
+describe('parseAmount', () => {
+  it('should read a comma as the decimal separator', () => {
+    // Given an amount typed with a comma
+    // When it is parsed
+    // Then the decimals are kept
+    expect(parseAmount('12,50')).toBe(12.5);
+    expect(parseAmount('12.50')).toBe(12.5);
+  });
+
+  it('should refuse thousands separators instead of cutting the amount short', () => {
+    // Given an amount with a thousands separator
+    // When it is parsed
+    // Then it is not a number, so the form rejects it
+    expect(parseAmount('1,234.50')).toBeNaN();
+    expect(parseAmount('1.234,50')).toBeNaN();
+  });
+
+  it('should read blank text as zero', () => {
+    expect(parseAmount('')).toBe(0);
   });
 });

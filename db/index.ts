@@ -293,17 +293,20 @@ export function useImportDb() {
         await db.runAsync('DELETE FROM goals');
         await db.runAsync('DELETE FROM accounts');
 
-        // 2. Categories: merge by name — reuse existing, insert only new ones.
+        // 2. Categories: merge by type and name. Existing ones take the backup's icon and
+        //    colour, new ones are inserted, and those the backup does not have are kept.
         //    Build a remapping from ExportData category ID → actual DB category ID.
-        const existing = await db.getAllAsync<{ id: number; name: string }>(
-          'SELECT id, name FROM categories'
+        const existing = await db.getAllAsync<{ id: number; name: string; type: string }>(
+          'SELECT id, name, type FROM categories'
         );
-        const existingIdByName = new Map(existing.map((c) => [c.name, c.id]));
+        const existingIdByKey = new Map(existing.map((c) => [`${c.type}:${c.name}`, c.id]));
         const categoryIdMap = new Map<number, number>();
 
         for (const cat of data.categories) {
-          if (existingIdByName.has(cat.name)) {
-            categoryIdMap.set(cat.id, existingIdByName.get(cat.name)!);
+          const existingId = existingIdByKey.get(`${cat.type}:${cat.name}`);
+          if (existingId !== undefined) {
+            await db.runAsync('UPDATE categories SET color=?, icon=? WHERE id=?', cat.color, cat.icon, existingId);
+            categoryIdMap.set(cat.id, existingId);
           } else {
             const result = await db.runAsync(
               'INSERT INTO categories (name, type, color, icon, is_default) VALUES (?, ?, ?, ?, ?)',

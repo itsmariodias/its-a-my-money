@@ -22,7 +22,8 @@ export default function CarouselDots({
         <TouchableOpacity
           key={label}
           onPress={() => onSelect(i)}
-          hitSlop={8}
+          // Sideways, half the row's gap: any wider and a dot takes its neighbour's taps.
+          hitSlop={{ top: 8, bottom: 8, left: 2, right: 2 }}
           accessibilityRole="button"
           accessibilityLabel={label}
           accessibilityState={{ selected: i === index }}
