@@ -1,0 +1,104 @@
+appId: com.itsmariodias.itsamymoney
+name: budgets
+---
+- runFlow: ../subflows/open-new-install.yaml
+- runFlow: ../subflows/import-baseline.yaml
+- runFlow:
+    file: ../subflows/open-from-settings.yaml
+    env:
+      ID: settings-budgets
+- assertVisible: \$84\.30 / \$400\.00
+
+# Both fields are required.
+- tapOn: Add budget
+- hideKeyboard
+- tapOn: Save Budget
+- assertVisible: Enter a valid amount greater than 0
+- scrollUntilVisible:
+    element: Please select a category
+- tapOn:
+    id: budget-amount
+- inputText: "100"
+- hideKeyboard
+- tapOn: Books
+- tapOn: Save Budget
+- runFlow:
+    file: ../subflows/dismiss-toast.yaml
+    env:
+      TEXT: Budget saved
+- assertVisible: \$20\.20 / \$100\.00
+- assertVisible: 20%
+
+# Change its limit.
+- tapOn: Books
+- tapOn:
+    id: budget-amount
+- eraseText
+- inputText: "200"
+- hideKeyboard
+- tapOn: Save Changes
+- runFlow:
+    file: ../subflows/dismiss-toast.yaml
+    env:
+      TEXT: Budget updated
+- assertVisible: \$20\.20 / \$200\.00
+
+# Picking a category that already has a budget edits that budget.
+- tapOn: Add budget
+- hideKeyboard
+- scrollUntilVisible:
+    element: Food
+- tapOn: Food
+- assertVisible: Edit Budget
+- assertVisible: "400"
+- tapOn: Close
+- waitForAnimationToEnd
+- runFlow: ../subflows/return-from-settings.yaml
+
+# Spending moves the Dashboard card past the warning and then past the limit.
+- runFlow:
+    file: ../subflows/add-transaction.yaml
+    env:
+      AMOUNT: "240"
+      TYPE: Expense
+      CATEGORY: Food
+- scrollUntilVisible:
+    element: \$324\.30 / \$400\.00
+- assertVisible: 81%
+- runFlow:
+    file: ../subflows/add-transaction.yaml
+    env:
+      AMOUNT: "100"
+      TYPE: Expense
+      CATEGORY: Food
+- scrollUntilVisible:
+    element: \$424\.30 / \$400\.00
+- assertVisible: 106%
+
+# Delete both. The card goes with the last one.
+- runFlow:
+    file: ../subflows/open-from-settings.yaml
+    env:
+      ID: settings-budgets
+- tapOn: Food
+- scrollUntilVisible:
+    element: Delete Budget
+- tapOn: Delete Budget
+- tapOn: Delete
+- runFlow:
+    file: ../subflows/dismiss-toast.yaml
+    env:
+      TEXT: Budget deleted
+- assertNotVisible: Food
+- tapOn: Books
+- scrollUntilVisible:
+    element: Delete Budget
+- tapOn: Delete Budget
+- tapOn: Delete
+- runFlow:
+    file: ../subflows/dismiss-toast.yaml
+    env:
+      TEXT: Budget deleted
+- assertVisible: No budgets yet
+- runFlow: ../subflows/return-from-settings.yaml
+- assertNotVisible: Budgets

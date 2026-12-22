@@ -1,0 +1,8 @@
+# Checks the confirmation ${TEXT} and taps it away, since it covers the header.
+appId: com.itsmariodias.itsamymoney
+---
+- assertVisible: ${TEXT}
+- tapOn: ${TEXT}
+- extendedWaitUntil:
+    notVisible: ${TEXT}
+    timeout: 10000

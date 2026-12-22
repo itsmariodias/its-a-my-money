@@ -1,0 +1,127 @@
+appId: com.itsmariodias.itsamymoney
+name: recurring
+---
+- runFlow: ../subflows/open-new-install.yaml
+- runFlow: ../subflows/import-baseline.yaml
+- runFlow:
+    file: ../subflows/open-from-settings.yaml
+    env:
+      ID: settings-recurring
+
+# A transfer cannot repeat between two currencies.
+- tapOn: Add recurring transaction
+- tapOn:
+    id: recurring-amount
+- inputText: "50"
+- hideKeyboard
+- tapOn: Transfer
+- scrollUntilVisible:
+    element:
+      id: recurring-to
+- tapOn: Euro Travel.*
+- assertVisible: Recurring transfers must use the same currency.*
+- tapOn: Close
+- waitForAnimationToEnd
+
+# A monthly expense that started on 31 March: March, April (the 30th) and May are due.
+- tapOn: Add recurring transaction
+- tapOn:
+    id: recurring-amount
+- inputText: "100"
+- hideKeyboard
+- scrollUntilVisible:
+    element: Bills
+- tapOn: Bills
+- scrollUntilVisible:
+    element: Checking.*
+- tapOn: Checking.*
+- scrollUntilVisible:
+    element:
+      id: recurring-start
+- tapOn:
+    id: recurring-start
+- tapOn:
+    id: recurring-start-calendar.header.leftArrow
+- tapOn:
+    id: recurring-start-calendar.header.leftArrow
+- tapOn:
+    id: recurring-start-calendar.header.leftArrow
+- tapOn:
+    id: recurring-start-calendar.day_2026-03-31
+- scrollUntilVisible:
+    element:
+      id: recurring-note
+- tapOn:
+    id: recurring-note
+- inputText: Gym
+- hideKeyboard
+- tapOn: Save Recurring
+- runFlow:
+    file: ../subflows/dismiss-toast.yaml
+    env:
+      TEXT: Recurring saved
+- assertVisible: "Next: 2026-06-30"
+- runFlow: ../subflows/return-from-settings.yaml
+
+# The three entries count at once, and only once after a restart.
+- assertVisible:
+    id: dashboard-balance
+    text: \$12,719\.75
+- launchApp
+- assertVisible:
+    id: dashboard-balance
+    text: \$12,719\.75
+- tapOn:
+    id: tab-transactions
+- tapOn: Previous month
+- assertVisible: Bills, -\$100\.00, 2026-05-31
+- tapOn: Previous month
+- assertVisible: Bills, -\$100\.00, 2026-04-30
+- tapOn: Previous month
+- assertVisible: Bills, -\$100\.00, 2026-03-31
+- tapOn: Today
+
+# A new amount applies from now on.
+- tapOn:
+    id: tab-dashboard
+- runFlow:
+    file: ../subflows/open-from-settings.yaml
+    env:
+      ID: settings-recurring
+- tapOn: Gym
+- tapOn:
+    id: recurring-amount
+- eraseText
+- inputText: "120"
+- hideKeyboard
+- tapOn: Save Changes
+- runFlow:
+    file: ../subflows/dismiss-toast.yaml
+    env:
+      TEXT: Recurring updated
+- assertVisible: -\$120\.00
+- runFlow: ../subflows/return-from-settings.yaml
+- assertVisible:
+    id: dashboard-balance
+    text: \$12,719\.75
+
+# Delete it together with what it made.
+- runFlow:
+    file: ../subflows/open-from-settings.yaml
+    env:
+      ID: settings-recurring
+- tapOn: Gym
+- scrollUntilVisible:
+    element: Delete Recurring
+- tapOn: Delete Recurring
+- tapOn: Also delete past transactions
+- tapOn: Delete
+- runFlow:
+    file: ../subflows/dismiss-toast.yaml
+    env:
+      TEXT: Recurring deleted
+- assertNotVisible: Gym
+- runFlow: ../subflows/return-from-settings.yaml
+- assertVisible:
+    id: dashboard-balance
+    text: \$13,019\.75

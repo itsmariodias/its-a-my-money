@@ -1,0 +1,163 @@
+appId: com.itsmariodias.itsamymoney
+name: goals
+---
+- runFlow: ../subflows/open-new-install.yaml
+- runFlow: ../subflows/import-baseline.yaml
+- runFlow:
+    file: ../subflows/open-from-settings.yaml
+    env:
+      ID: settings-goals
+- assertVisible: \$600\.00 / \$2,000\.00
+
+# A goal in Checking.
+- tapOn: Add goal
+- tapOn:
+    id: goal-name
+- inputText: Bike
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: goal-target
+- tapOn:
+    id: goal-target
+- inputText: "1000"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: goal-account
+- tapOn: Checking.*
+- tapOn: Save Goal
+- runFlow:
+    file: ../subflows/dismiss-toast.yaml
+    env:
+      TEXT: Goal saved
+- assertVisible: \$0\.00 / \$1,000\.00
+
+# Add by hand, and try to release more than it holds.
+- tapOn: Bike
+- tapOn: Add money
+- tapOn:
+    id: goal-move-amount
+- inputText: "100"
+- hideKeyboard
+- tapOn: Add to Goal
+- runFlow:
+    file: ../subflows/dismiss-toast.yaml
+    env:
+      TEXT: Added to goal
+- tapOn: Release
+- tapOn:
+    id: goal-move-amount
+- inputText: "500"
+- hideKeyboard
+- tapOn: Release from Goal
+- assertVisible: More than this goal holds
+- tapOn: Close
+- waitForAnimationToEnd
+- tapOn: Close
+- waitForAnimationToEnd
+- assertVisible: \$100\.00 / \$1,000\.00
+- runFlow: ../subflows/return-from-settings.yaml
+
+# Put part of an income toward it.
+- tapOn:
+    id: fab
+- tapOn:
+    id: fab-transaction
+- tapOn:
+    id: transaction-amount
+- inputText: "200"
+- hideKeyboard
+- tapOn: Income
+- tapOn: Salary
+- scrollUntilVisible:
+    element: Checking.*
+- tapOn: Checking.*
+- scrollUntilVisible:
+    element: Put toward goals.*
+- tapOn: Put toward goals.*
+- scrollUntilVisible:
+    element: Amount for Bike
+- tapOn: Amount for Bike
+- inputText: "150"
+- hideKeyboard
+- tapOn: Save Transaction
+- runFlow:
+    file: ../subflows/dismiss-toast.yaml
+    env:
+      TEXT: Transaction saved
+
+# Pay part of an expense from it.
+- tapOn:
+    id: fab
+- tapOn:
+    id: fab-transaction
+- tapOn:
+    id: transaction-amount
+- inputText: "50"
+- hideKeyboard
+- tapOn: Food
+- scrollUntilVisible:
+    element: Checking.*
+- tapOn: Checking.*
+- scrollUntilVisible:
+    element: Paid from goals.*
+- tapOn: Paid from goals.*
+- scrollUntilVisible:
+    element: Amount for Bike
+- tapOn: Amount for Bike
+- inputText: "50"
+- hideKeyboard
+- tapOn: Save Transaction
+- runFlow:
+    file: ../subflows/dismiss-toast.yaml
+    env:
+      TEXT: Transaction saved
+
+# Japan 600 + Bike 200, out of 13,019.75 + 200 - 50.
+- assertVisible: Reserved \$800\.00 · Available \$12,369\.75
+- tapOn:
+    id: tab-accounts
+- assertVisible: Reserved \$800\.00 · Available \$12,369\.75
+
+# Completing frees the money, restoring takes it back.
+- runFlow:
+    file: ../subflows/open-from-settings.yaml
+    env:
+      ID: settings-goals
+- assertVisible: \$200\.00 / \$1,000\.00
+- tapOn: Bike
+- tapOn: Mark as Complete
+- runFlow:
+    file: ../subflows/dismiss-toast.yaml
+    env:
+      TEXT: Goal completed
+- assertVisible: Completed
+- runFlow: ../subflows/return-from-settings.yaml
+- assertVisible: Reserved \$600\.00 · Available \$12,569\.75
+- runFlow:
+    file: ../subflows/open-from-settings.yaml
+    env:
+      ID: settings-goals
+- scrollUntilVisible:
+    element: Bike
+- tapOn: Bike
+- tapOn: Restore Goal
+- runFlow:
+    file: ../subflows/dismiss-toast.yaml
+    env:
+      TEXT: Goal restored
+
+# Delete it.
+- tapOn: Bike
+- scrollUntilVisible:
+    element: Delete Goal
+- tapOn: Delete Goal
+- tapOn: Delete
+- runFlow:
+    file: ../subflows/dismiss-toast.yaml
+    env:
+      TEXT: Goal deleted
+- assertNotVisible: Bike
+- runFlow: ../subflows/return-from-settings.yaml
+- assertVisible: Reserved \$600\.00 · Available \$12,569\.75

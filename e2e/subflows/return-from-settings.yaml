@@ -1,0 +1,8 @@
+# Closes the screen opened from Settings, then Settings itself.
+appId: com.itsmariodias.itsamymoney
+---
+- tapOn: Close
+# Settings is under the screen while it slides away, and a tap on it then is lost.
+- waitForAnimationToEnd
+- tapOn: Close settings
+- waitForAnimationToEnd

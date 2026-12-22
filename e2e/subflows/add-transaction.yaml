@@ -1,0 +1,21 @@
+# Adds a transaction of ${AMOUNT} in ${CATEGORY}, dated today, on the account the sheet picks.
+# ${TYPE} is Expense or Income.
+appId: com.itsmariodias.itsamymoney
+---
+- tapOn:
+    id: fab
+- tapOn:
+    id: fab-transaction
+- tapOn:
+    id: transaction-amount
+- inputText: ${AMOUNT}
+- hideKeyboard
+- tapOn: ${TYPE}
+- scrollUntilVisible:
+    element: ${CATEGORY}
+- tapOn: ${CATEGORY}
+- tapOn: Save Transaction
+- runFlow:
+    file: dismiss-toast.yaml
+    env:
+      TEXT: Transaction saved

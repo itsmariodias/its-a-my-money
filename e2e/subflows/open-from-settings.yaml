@@ -1,0 +1,10 @@
+# Opens Settings and then the row ${ID}, such as settings-budgets.
+appId: com.itsmariodias.itsamymoney
+---
+- tapOn: Settings
+- scrollUntilVisible:
+    element:
+      id: ${ID}
+- tapOn:
+    id: ${ID}
+- waitForAnimationToEnd

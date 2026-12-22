@@ -1,0 +1,117 @@
+appId: com.itsmariodias.itsamymoney
+name: categories
+---
+- runFlow: ../subflows/open-new-install.yaml
+- runFlow: ../subflows/import-baseline.yaml
+
+# Create one from Settings, with a searched icon.
+- runFlow:
+    file: ../subflows/open-from-settings.yaml
+    env:
+      ID: settings-categories
+- tapOn: Add category
+- hideKeyboard
+- tapOn: Create Category
+- assertVisible: Category name is required
+- tapOn:
+    id: category-name
+- inputText: Hobbies
+- hideKeyboard
+- tapOn: Icon.*
+- tapOn: Search icons…
+- inputText: anchor
+# Not "Anchor": the keyboard suggests that word too.
+- tapOn: mi:anchor
+- assertVisible: "Icon: Anchor"
+- tapOn: Create Category
+- runFlow:
+    file: ../subflows/dismiss-toast.yaml
+    env:
+      TEXT: Category created
+- scrollUntilVisible:
+    element: Hobbies
+
+# Rename one that has a transaction.
+- scrollUntilVisible:
+    element: Books
+    direction: UP
+- tapOn: Books
+- tapOn:
+    id: category-name
+- eraseText
+- inputText: Reading
+- hideKeyboard
+- tapOn: Save Changes
+- runFlow:
+    file: ../subflows/dismiss-toast.yaml
+    env:
+      TEXT: Category updated
+# The list is sorted by name, so the row has moved.
+- scrollUntilVisible:
+    element: Reading
+- runFlow: ../subflows/return-from-settings.yaml
+- tapOn:
+    id: tab-transactions
+- assertVisible: Reading, -\$20\.20, 2026-06-16
+
+# Create one while adding a transaction. It is picked for that transaction.
+- tapOn:
+    id: fab
+- tapOn:
+    id: fab-transaction
+- tapOn:
+    id: transaction-amount
+- inputText: "10"
+- hideKeyboard
+- scrollUntilVisible:
+    element: New Category
+- tapOn: New Category
+- tapOn:
+    id: category-name
+- inputText: Gym
+- hideKeyboard
+- tapOn: Create Category
+- waitForAnimationToEnd
+- runFlow:
+    file: ../subflows/dismiss-toast.yaml
+    env:
+      TEXT: Category created
+- tapOn: Save Transaction
+- runFlow:
+    file: ../subflows/dismiss-toast.yaml
+    env:
+      TEXT: Transaction saved
+- assertVisible: Gym, -\$10\.00, 2026-06-17
+
+# Deleting Food takes its transactions and budget, and the totals follow without leaving the tab.
+- tapOn:
+    id: tab-dashboard
+- assertVisible:
+    id: dashboard-expenses
+    text: \$1,359\.50
+- runFlow:
+    file: ../subflows/open-from-settings.yaml
+    env:
+      ID: settings-categories
+- scrollUntilVisible:
+    element: Food
+- tapOn: Food
+- scrollUntilVisible:
+    element: Delete Category
+- tapOn: Delete Category
+- assertVisible: This will also permanently delete 4 transactions, 1 budget linked to this category\.
+- tapOn: Delete
+- runFlow:
+    file: ../subflows/dismiss-toast.yaml
+    env:
+      TEXT: Category deleted
+- assertNotVisible: Food
+- runFlow: ../subflows/return-from-settings.yaml
+- assertVisible:
+    id: dashboard-balance
+    text: \$13,424\.80
+- assertVisible:
+    id: dashboard-expenses
+    text: \$1,275\.20
+- assertNotVisible: Open budgets
+# 13,019.75 from the file, less the 10.00 added, plus the 415.05 of Food that was on Checking.

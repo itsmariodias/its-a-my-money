@@ -1,0 +1,109 @@
+appId: com.itsmariodias.itsamymoney
+name: accounts
+---
+- runFlow: ../subflows/open-new-install.yaml
+- runFlow: ../subflows/import-baseline.yaml
+- tapOn:
+    id: tab-accounts
+
+# A name is required.
+- scrollUntilVisible:
+    element: New Account
+- tapOn: New Account
+- hideKeyboard
+- tapOn: Create Account
+- assertVisible: Account name is required
+- tapOn:
+    id: account-name
+- inputText: Wallet
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: account-balance
+- tapOn:
+    id: account-balance
+- eraseText
+- inputText: "200"
+- hideKeyboard
+- tapOn: Create Account
+- runFlow:
+    file: ../subflows/dismiss-toast.yaml
+    env:
+      TEXT: Account created
+- assertVisible: Wallet, balance \$200\.00
+- scrollUntilVisible:
+    element:
+      id: accounts-total-USD
+    direction: UP
+- assertVisible:
+    id: accounts-total-USD
+    text: \$13,219\.75
+
+# Rename and recolour it.
+- scrollUntilVisible:
+    element: Wallet, balance .*
+- tapOn: Wallet, balance .*
+- tapOn:
+    id: account-name
+- eraseText
+- inputText: Pocket money
+- hideKeyboard
+- scrollUntilVisible:
+    element: Teal
+- tapOn: Teal
+- tapOn: Save Changes
+- runFlow:
+    file: ../subflows/dismiss-toast.yaml
+    env:
+      TEXT: Account updated
+- assertVisible: Pocket money, balance \$200\.00
+- assertNotVisible: Wallet, balance .*
+
+# Deleting an account says what goes with it, and can be cancelled.
+- scrollUntilVisible:
+    element: Savings, balance .*
+    direction: UP
+- tapOn: Savings, balance .*
+- scrollUntilVisible:
+    element: Delete Account
+- tapOn: Delete Account
+- assertVisible: (?s).*1 goal in this account will be deleted.*1 transfer will be kept.*
+- tapOn: Cancel
+- assertVisible: Savings, balance \$5,500\.00
+- tapOn: Savings, balance .*
+- scrollUntilVisible:
+    element: Delete Account
+- tapOn: Delete Account
+- tapOn: Delete
+- runFlow:
+    file: ../subflows/dismiss-toast.yaml
+    env:
+      TEXT: Account deleted
+- assertNotVisible: Savings, balance .*
+- scrollUntilVisible:
+    element:
+      id: accounts-total-USD
+    direction: UP
+- assertVisible:
+    id: accounts-total-USD
+    text: \$7,719\.75
+
+# Its goal is gone, and nothing stays reserved.
+- tapOn:
+    id: tab-dashboard
+- assertVisible:
+    id: dashboard-balance
+    text: \$7,719\.75
+- assertNotVisible: Reserved .*
+- assertNotVisible: Japan trip
+
+# The transfer into it stays, with the other side unknown.
+- tapOn:
+    id: tab-transactions
+- tapOn:
+    id: account-filter
+- tapOn:
+    id: account-filter-Checking
+- tapOn: Previous month
+- scrollUntilVisible:
+    element: To Unknown, -\$500\.00, 2026-05-15
