@@ -24,7 +24,7 @@ import { useSettingsStore } from '@/features/settings/useSettingsStore';
 import { getCurrencySymbol, parseAmount } from '@/constants/currencies';
 import { useAppTheme } from '@/shared/components/useAppTheme';
 import { sheetStyles } from '@/constants/sheetStyles';
-import { showToastAfterSheetCloses } from '@/shared/toast';
+import { showToast } from '@/shared/toast';
 import type { Category, RecurringFrequency, RecurringKind, RecurringTransactionWithDetails } from '@/types';
 import { todayString } from '@/shared/dates';
 import { useReloadStores } from '@/shared/store/useReloadStores';
@@ -180,7 +180,7 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
           is_active: recurring.is_active,
         });
         await reloadStores();
-        showToastAfterSheetCloses('Recurring updated');
+        showToast('Recurring updated');
       } else {
         const fields = {
           amount: parsedAmount,
@@ -198,7 +198,7 @@ export default function RecurringFormSheet({ isOpen, onClose, recurring = null, 
         const result = await recurringDb.insert({ ...fields, is_active: 1 });
         await recurringDb.catchUp({ ...fields, id: result.lastInsertRowId }, todayString());
         await reloadStores();
-        showToastAfterSheetCloses('Recurring saved');
+        showToast('Recurring saved');
       }
       triggerCloseRef.current();
     } catch {

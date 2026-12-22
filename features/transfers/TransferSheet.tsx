@@ -24,7 +24,7 @@ import { useTransfersStore } from '@/features/transfers/useTransfersStore';
 import { notifyThresholdsCrossed, takeSaveSnapshot } from '@/features/transactions/postSaveAlerts';
 import { useSettingsStore } from '@/features/settings/useSettingsStore';
 import { useUIStore } from '@/shared/store/useUIStore';
-import { showToast, showToastAfterSheetCloses } from '@/shared/toast';
+import { showToast } from '@/shared/toast';
 import { getCurrencySymbol, parseAmount } from '@/constants/currencies';
 import type { Account } from '@/types';
 import { useAppTheme } from '@/shared/components/useAppTheme';
@@ -32,7 +32,6 @@ import { todayString } from '@/shared/dates';
 import { sheetStyles } from '@/constants/sheetStyles';
 import type { TransferWithDetails } from '@/types';
 import SheetFooter from '@/shared/components/SheetFooter';
-import ToastHost from '@/shared/components/ToastHost';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 
@@ -138,7 +137,7 @@ export default function TransferSheet({ isOpen, onClose, transfer = null, onDele
       const before = takeSaveSnapshot();
       await saveTransfer(parsed[0], parsed[1]);
       notifyThresholdsCrossed(before, takeSaveSnapshot(), accounts);
-      showToastAfterSheetCloses(transfer ? 'Transfer updated' : 'Transfer saved');
+      showToast(transfer ? 'Transfer updated' : 'Transfer saved');
       triggerCloseRef.current();
     } catch {
       setErrorModal('Failed to save transfer.');
@@ -359,7 +358,6 @@ export default function TransferSheet({ isOpen, onClose, transfer = null, onDele
           />
         </Animated.View>
       </View>
-      <ToastHost />
     </Modal>
     <InfoModal
       visible={!!errorModal}

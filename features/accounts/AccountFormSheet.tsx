@@ -17,7 +17,7 @@ import { Text } from '@/shared/components/Themed';
 import InfoModal from '@/shared/components/InfoModal';
 import { useAccountsDb } from '@/db';
 import { useAccountsStore } from '@/features/accounts/useAccountsStore';
-import { showToastAfterSheetCloses } from '@/shared/toast';
+import { showToast } from '@/shared/toast';
 import { useSettingsStore } from '@/features/settings/useSettingsStore';
 import { getCurrencyByCode, getCurrencySymbol, parseAmount } from '@/constants/currencies';
 import CurrencyPicker from '@/shared/components/CurrencyPicker';
@@ -122,7 +122,7 @@ export default function AccountFormSheet({ isOpen, account, onClose, onDelete, d
       }
       const updated = await accountsDb.getAll();
       setAccounts(updated);
-      showToastAfterSheetCloses(account ? 'Account updated' : 'Account created');
+      showToast(account ? 'Account updated' : 'Account created');
       onClose();
     } catch {
       setErrorModal('Failed to save account.');

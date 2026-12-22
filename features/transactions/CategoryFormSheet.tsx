@@ -17,7 +17,7 @@ import { Text } from '@/shared/components/Themed';
 import InfoModal from '@/shared/components/InfoModal';
 import { useCategoriesDb } from '@/db';
 import { useCategoriesStore } from '@/features/transactions/useCategoriesStore';
-import { showToastAfterSheetCloses } from '@/shared/toast';
+import { showToast } from '@/shared/toast';
 import { useReloadStores } from '@/shared/store/useReloadStores';
 import { useAppTheme } from '@/shared/components/useAppTheme';
 import { sheetStyles } from '@/constants/sheetStyles';
@@ -87,7 +87,7 @@ export default function CategoryFormSheet({ isOpen, category, defaultType = 'exp
       upsertCategory(saved);
       // Rows of an existing category carry its name, colour and icon from a join.
       if (category) await reloadStores();
-      showToastAfterSheetCloses(category ? 'Category updated' : 'Category created');
+      showToast(category ? 'Category updated' : 'Category created');
       onSaved?.(saved);
       onClose();
     } catch {

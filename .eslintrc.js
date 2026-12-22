@@ -12,7 +12,7 @@ module.exports = {
   rules: {
     'no-restricted-syntax': ['error', HAND_WRITTEN_DATE_LOGIC],
     'no-restricted-imports': ['error', {
-      paths: [{ name: 'react-native-toast-message', message: 'Use showToast from shared/toast.ts, and mount shared/components/ToastHost in a Modal that needs one.' }],
+      paths: [{ name: 'react-native-super-toast', message: 'Use showToast from shared/toast.ts.' }],
     }],
   },
 };
