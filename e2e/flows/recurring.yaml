@@ -10,6 +10,7 @@ name: recurring
 
 # A transfer cannot repeat between two currencies.
 - tapOn: Add recurring transaction
+- waitForAnimationToEnd
 - tapOn:
     id: recurring-amount
 - inputText: "50"
@@ -25,6 +26,7 @@ name: recurring
 
 # A monthly expense that started on 31 March: March, April (the 30th) and May are due.
 - tapOn: Add recurring transaction
+- waitForAnimationToEnd
 - tapOn:
     id: recurring-amount
 - inputText: "100"

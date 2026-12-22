@@ -10,6 +10,7 @@ name: categories
     env:
       ID: settings-categories
 - tapOn: Add category
+- waitForAnimationToEnd
 - hideKeyboard
 - tapOn: Create Category
 - assertVisible: Category name is required

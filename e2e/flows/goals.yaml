@@ -11,6 +11,7 @@ name: goals
 
 # A goal in Checking.
 - tapOn: Add goal
+- waitForAnimationToEnd
 - tapOn:
     id: goal-name
 - inputText: Bike

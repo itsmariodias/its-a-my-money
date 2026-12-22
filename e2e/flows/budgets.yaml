@@ -11,6 +11,7 @@ name: budgets
 
 # Both fields are required.
 - tapOn: Add budget
+- waitForAnimationToEnd
 - hideKeyboard
 - tapOn: Save Budget
 - assertVisible: Enter a valid amount greater than 0
@@ -45,6 +46,7 @@ name: budgets
 
 # Picking a category that already has a budget edits that budget.
 - tapOn: Add budget
+- waitForAnimationToEnd
 - hideKeyboard
 - scrollUntilVisible:
     element: Food
