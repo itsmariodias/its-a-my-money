@@ -50,7 +50,7 @@
     "react-native-toast-message": "^2.5.2",
     "react-native-web": "~0.21.0",
     "react-native-worklets": "0.5.1",
-    "zustand": "^5.1.0"
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@types/jest": "^29.5.14",
